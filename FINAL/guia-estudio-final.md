@@ -220,13 +220,44 @@ mod 6     -- aplicación parcial → función Int -> Int ("resto de dividir 6 po
 **Por qué importa.** Te da funciones nuevas **gratis**, listas para pasarlas a `map`/`filter` o componerlas, sin escribir lambdas ni definiciones extra.
 *Operadores:* `(1 +)` o `(+ 1)` es "sumale 1"; `(2 *)` es el doble; `(^ 2)` es el cuadrado. En operadores **conmutativos** (`+`, `*`) el lado no importa; en `^`, `-`, `/` **sí**: `(2 ^)` ≠ `(^ 2)`.
 
-**Error común.** `(* 50) . max 2 horas` está mal: `max 2 horas` ya es un **número**, no una función, y no se puede componer. Había que aplicar parcialmente solo `max 2`.
+**La regla que hay que tener clara:** el operador `.` compone **funciones**; a cada lado tiene que haber una **función**. Una función con un argumento que falta (aplicada parcialmente) **sigue siendo función**; con todos sus argumentos aplicados, es un **valor** (número, bool, lista...) y ya no se puede componer.
 
-*Composición + aplicación parcial juntas (se espera que las combines):*
+*Cómo se lee la precedencia:* la **aplicación de función** se evalúa **antes** que `.`. Por eso `f . g x` es `f . (g x)`, nunca `(f . g) x`.
+
+| Expresión | Se lee | ¿Anda? | Por qué |
+|---|---|---|---|
+| `(* 50) . max 2` | `(* 50) . (max 2)` | ✅ | `max 2` espera un argumento más → es función `Int -> Int`; `(* 50)` también → componen |
+| `(* 50) . max 2 horas` | `(* 50) . (max 2 horas)` | ❌ | `max 2 horas` ya es un **número**; `.` recibe una función y un número → error de tipos |
+| `((* 50) . max 2) horas` | aplicar la composición a `horas` | ✅ | Primero se arma la función compuesta, **recién después** se la aplica |
+| `(* 50) (max 2 horas)` | sin composición | ✅ | Aplicación común, anidada |
+
+**Ejemplo completo, paso a paso** (costo de estacionamiento: mínimo 2 horas, $50 por hora):
 ```haskell
-comenzaConP   = ('p' ==) . head          -- primer elemento, ¿es 'p'?
-costoEstacionamiento = (* 50) . max 2    -- mínimo 2 horas, 50 pesos la hora
+costoEstacionamiento :: Int -> Int
+costoEstacionamiento = (* 50) . max 2
 ```
+- `costoEstacionamiento 1`: primero `max 2 1 = 2` (se cobra el mínimo), después `2 * 50 = 100`.
+- `costoEstacionamiento 5`: `max 2 5 = 5`, después `5 * 50 = 250`.
+- La versión **con parámetro** es equivalente: `costoEstacionamiento horas = (* 50) (max 2 horas)`. Sacar `horas` de los dos lados (eta reduction) da la de arriba.
+
+**Más ejemplos para practicar la lectura** (en cada uno: ¿qué es función y qué es valor?)
+```haskell
+siguienteDelDoble = (+ 1) . (* 2)        -- Int -> Int: primero duplica, después suma 1
+siguienteDelDoble 5                       -- 11
+
+cantidadDePares = length . filter even   -- [Int] -> Int
+-- `filter even` espera la lista (le falta un argumento) → es función; `length` también.
+cantidadDePares [1,2,3,4]                 -- 2
+
+-- ❌ cantidadDePares = length . filter even [1,2,3,4]
+--    `filter even [1,2,3,4]` ya es una lista (valor) → no se puede componer.
+
+esPalabraLarga = (> 5) . length          -- String -> Bool
+esPalabraLarga "paradigma"                -- True
+
+empiezaConP = ('p' ==) . head            -- String -> Bool
+```
+**Chequeo rápido antes de componer:** (1) escribí la firma de cada lado; (2) ¿la **salida** de la función de la derecha coincide con la **entrada** de la de la izquierda?; (3) ¿alguno de los lados tiene **todos** sus argumentos ya aplicados? Si sí, es un valor y no compone.
 
 #### Currificación — por qué existe la aplicación parcial
 **Qué es.** Una función está **currificada** si recibe sus argumentos **de a uno** (`a -> b -> c`), en lugar de una tupla (`(a, b) -> c`).
