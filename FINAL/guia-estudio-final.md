@@ -1,26 +1,20 @@
 # Guía de estudio — Final PDP (Funcional + Lógico + Objetos)
 
-> Armada a partir de tus resúmenes de clase y los TPs. **No resuelve los modelos de examen**: te dice qué tipo de cosas toman y cómo contestarlas.
+> Armada a partir de tus resúmenes de clase y de los ejercicios de parciales que resolviste. Va al hueso: qué es cada concepto, por qué existe, un ejemplo corto y cómo lo toman.
 > Condición de aprobación (según los modelos): **≥60% total y ≥50% en cada paradigma**. O sea: no alcanza con ser fuerte en uno solo. Tratá de que los tres estén parejos.
-> Después de repasar cada paradigma, mirá la **sección 8**: qué se repite en los 8 finales/modelos y cómo contestar cada tipo de consigna.
+> Después de repasar cada paradigma, mirá la **sección 7**: estructura del examen, qué temas priorizar y la plantilla para justificar.
 > Regla de oro de las respuestas: **puntual**. Una respuesta demasiado general es tan mala como una incompleta.
 
 ---
 
 ## 0. Cómo estudiar esto
 
-1. **Primero la tabla transversal (sección 1)**: es lo que conecta los tres paradigmas y lo que más aparece en las preguntas teóricas ("¿qué es X y cómo se ve en cada paradigma?").
-2. **Por paradigma, en este orden**: conceptos (qué es, **por qué existe** y el razonamiento) → ejemplo explicado → "cómo aparece en el examen" → trampas V/F. **No memorices solo la definición**: lo que piden justificar es el *porqué*.
-3. **Practicá escribiendo**, no leyendo. Para cada concepto, tapá la definición y escribila con tus palabras en 2 líneas. Si no podés en 2 líneas, no lo entendiste puntual.
-4. **Código: a mano y sin ayuda.** El examen se resuelve en papel. Escribí a mano: una función con orden superior, un predicado con `forall`/`findall`/`not`, y una clase Wollok con su test.
-5. **Pregunta teórica = definición + para qué sirve + ejemplo corto + (si piden) comparación**. Ejemplo corto = una línea de código o un caso concreto del enunciado.
-6. **Para las preguntas de "justificá"**: afirmá, razoná con el concepto exacto (nombrándolo) y cerrá con la consecuencia. Tres frases alcanzan.
-7. **Plan sugerido (ajustalo a tus días)**:
-   - Día 1: sección 1 + Funcional completo + ejercicios a mano.
-   - Día 2: Lógico completo + ejercicios a mano.
-   - Día 3: Objetos completo (incluye diagrama de clases) + ejercicios a mano.
-   - Día 4: repasar trampas V/F de los tres + hacer los dos modelos **vos**, cronometrada, y corregir con tus apuntes.
-   - Último día: solo tablas y definiciones (secciones 1 y 8).
+1. **Empezá por los glosarios** del principio de Funcional (2) y de Objetos (4): son las definiciones cortas para retener.
+2. **Para cada concepto, tapá la definición y decila con tus palabras en 2 líneas.** Si no te sale, leé la sección completa.
+3. **Pregunta teórica = definición + para qué sirve + ejemplo corto** (+ comparación, si la piden).
+4. **"Justificá"**: afirmá, nombrá el concepto exacto y cerrá con la consecuencia. Tres frases alcanzan (plantilla en 7.3).
+5. **Código a mano**: el examen es en papel.
+6. **Último repaso**: glosarios, trampas V/F de cada paradigma (2.13, 3.14, 4.15) y la sección 7.
 
 ---
 
@@ -48,7 +42,74 @@
 
 ## 2. FUNCIONAL (Haskell)
 
-> **Cómo leer esta sección**: cada concepto tiene (1) **qué es**, (2) **por qué existe / qué problema resuelve** (el razonamiento, que es lo que piden justificar en el final), (3) un **ejemplo explicado paso a paso** y (4) **cómo aparece en el examen / trampas**. Está armada sobre tus módulos 1 a 7 y la entrega 2 del TP (videojuegos).
+> **Cómo leer esta sección**: cada concepto tiene (1) **qué es**, (2) **por qué existe / qué problema resuelve** (el razonamiento, que es lo que piden justificar en el final), (3) un **ejemplo explicado paso a paso** y (4) **cómo aparece en el examen / trampas**. Está armada sobre tus módulos 1 a 7 y los ejercicios de parciales.
+
+### Glosario rápido (para repasar antes de leer el resto)
+
+Definición corta + ejemplo mínimo. El desarrollo completo está en la sección que figura entre paréntesis.
+
+**Bases del paradigma**
+
+| Concepto | Qué es | Ejemplo |
+|---|---|---|
+| **Transparencia referencial** | Una expresión siempre vale lo mismo; se puede reemplazar por su valor sin cambiar el programa. (2.1) | `tito` siempre es `UnFutbolista [9,10] 47` |
+| **Inmutabilidad / sin efecto colateral** | Los datos no se modifican: las funciones devuelven un dato **nuevo**. (2.6) | `meterGoles 2 tito` crea otro futbolista; `tito` queda igual |
+| **Declaratividad** | Decir **qué** se quiere y no **cómo** se hace paso a paso. (2.0) | `all esFuerte` en vez de recursividad con caso base |
+| **Expresividad** | Qué tan fácil se entiende el código; depende mucho de **los nombres**. Es independiente de la declaratividad. (2.0) | `f h` es declarativa pero poco expresiva |
+| **División en subtareas** | Separar una lógica con nombre propio en su propia función, con una sola responsabilidad. (2.12) | `esFuerte` aparte de `aptoParaExpedicion` |
+
+**Funciones**
+
+| Concepto | Qué es | Ejemplo |
+|---|---|---|
+| **Orden superior** | Función que **recibe** (o devuelve) otra función. (2.8) | `filter esFuerte`, `modificarVida (+ 2)` |
+| **Composición** (`.`) | Encadenar funciones: la salida de la de la derecha es la entrada de la de la izquierda. Se lee **de derecha a izquierda**. (2.5) | `(> 2) . length . posiciones` |
+| **Aplicación parcial** | Pasarle a una función **menos** parámetros de los que tiene: devuelve una función que espera los que faltan. (2.5) | `filter even`, `jugarDe 4`, `(+ 2)` |
+| **Currificación** | En Haskell toda función recibe **un parámetro a la vez**; por eso existe la aplicación parcial. (2.5) | `a -> b -> c` es `a -> (b -> c)` |
+| **Sección de operador** | Operador con **un solo lado** entre paréntesis: es una función que espera el lado que falta. | `(> 15)`, `("Explorador " ++)`, `($ y)` |
+| **Parámetro oculto** | Si la definición termina en composición, hay un parámetro más que no está escrito: lo que entra a la función de más a la derecha. | `esFan fan = lalala fan . posts` → falta una persona |
+| **Eta reducción** | Si el mismo parámetro está al final de los dos lados del `=`, se puede sacar. | `f x = g x` ⇔ `f = g` |
+| **Lambda** | Función anónima, definida en el lugar donde se usa. (2.9) | `\x -> x * 2` |
+| **`$`** | Aplica una función a un valor; sirve para ahorrar paréntesis. (2.8) | `length $ filter even xs` |
+| **`flip`** | Devuelve la misma función con los dos primeros parámetros invertidos. (2.8) | `flip div 10 2` = `div 2 10` |
+
+**Regla de lectura:** la **aplicación** va siempre antes que cualquier operador (incluido el `.`). `f h . g 3` se lee `(f h) . (g 3)`. Por eso, para aplicarle una composición a un valor, hacen falta paréntesis: `(f . g) x`.
+
+**Definir por casos y recorrer**
+
+| Concepto | Qué es | Ejemplo |
+|---|---|---|
+| **Pattern matching** | Definir por casos según la **forma** del dato, y desarmarlo para ponerle nombre a sus partes. (2.3) | `f [] = ...` / `f (x:xs) = ...` / `(UnFutbolista ps goles)` |
+| **Guardas** | Definir por casos según **condiciones** booleanas. (2.3) | `\| salud >= dosis = ...` / `\| otherwise = ...` |
+| **Recursividad** | Una función que se llama a sí misma, con un **caso base** que corta. (2.7) | `lalala persona (post:posts) = ... && lalala persona posts` |
+| **`map`** | Aplica una función a **cada** elemento; cada resultado es independiente. (2.8) | `map titulo juegos` |
+| **`filter`** | Se queda con los elementos que cumplen un criterio. (2.8) | `filter esFuerte grupo` |
+| **`all` / `any`** | ¿Todos cumplen? / ¿Alguno cumple? (2.8) | `all (leGusta persona) posts` |
+| **`fold`** | Reduce una lista a **un solo valor** con un acumulador. `foldl :: (b -> a -> b)` (acumulador a la izquierda), `foldr :: (a -> b -> b)` (acumulador a la derecha). (2.8) | `foldl (\total g -> total + cuerdas g) 0 guitarras` |
+| **`:` vs `++`** | `:` agrega **un elemento adelante** de una lista. `++` junta **dos listas**. | `x : xs` / `xs ++ [x]` (agregar al final) |
+
+**Evaluación diferida (lazy evaluation)** (2.10)
+
+Haskell evalúa **solo lo necesario** y **en el momento en que se necesita**. Por eso se puede trabajar con listas infinitas, **siempre que lo que se pida dependa de una parte finita**.
+
+- Termina: `take 3 (map ($ rosa) mejoras)`, `head listaInfinita`, consultar el `nombre` de un caballero con amuletos infinitos.
+- No termina: `sum`, `length`, `foldl`, `elem` de algo que no está, o mostrar la lista entera.
+- Mostrar en consola **pide** el resultado: si el resultado contiene algo infinito, se queda mostrando para siempre.
+
+**Datos y tipos**
+
+| Concepto | Qué es | Ejemplo |
+|---|---|---|
+| **`data` con record** | Define un tipo nuevo con campos. Haskell genera **una función por cada campo** para obtener ese dato. (2.4) | `goles :: Futbolista -> Int` |
+| **Actualizar un record** | Crea una **copia** del dato con un campo cambiado. | `post { likes = ... }` |
+| **`type`** | Solo un **sinónimo**: un nombre más expresivo para un tipo existente. (2.4) | `type Amuleto = Caballero -> Caballero` |
+| **Variable de tipo** | Una letra (`a`, `b`) que representa **cualquier** tipo, incluidas listas y funciones. Las letras de firmas distintas no tienen relación. (2.11) | `(a -> b)` acepta `[x] -> [y]` |
+| **Typeclass** | Grupo de tipos que comparten operaciones. Restringe una variable de tipo (va antes del `=>`). (2.11) | `Num` (números), `Ord` (`>`, `<`), `Eq` (`==`), `Integral` (enteros), `Show` (se pueden mostrar) |
+| **Polimorfismo paramétrico** | Función que sirve para **todos** los tipos, sin restricción. (2.11) | `length :: [a] -> Int` |
+| **Polimorfismo ad-hoc** | Función que sirve para los tipos de un typeclass, y se comporta distinto según el tipo. (2.11) | `(+) :: Num a => a -> a -> a` |
+| **Inferencia de tipos** | Deducir el tipo a partir de cómo se usa cada parámetro: copiar el tipo de las funciones conocidas y ver qué lugar ocupa cada uno. (2.11) | `> 10` → `Ord` y `Num` |
+
+**Las funciones no son `Show`**: si en la consola el resultado es una función (por ejemplo, por aplicación parcial, como `meterGoles 3`), da error porque no se puede mostrar. La expresión es válida, el problema es mostrarla.
 
 ### 2.0 La idea de fondo: qué es "programar" en este paradigma
 
@@ -89,7 +150,7 @@
 **Por qué importa (ventajas, se piden en el final):**
 1. **Más fácil demostrar que el programa es correcto / más fácil testear**: probás cada función con entradas y salidas, sin preparar un "estado" previo.
 2. **Se puede calcular una vez y cachear** (mejor performance): como la misma expresión da siempre el mismo valor, no hace falta recalcularla.
-3. **No importa cuándo se evalúa** la expresión: esto es lo que habilita la **evaluación diferida** (sección 2.8).
+3. **No importa cuándo se evalúa** la expresión: esto es lo que habilita la **evaluación diferida** (sección 2.10).
 
 **Relación con efecto colateral.** Un **efecto colateral** es que una operación cambie algo fuera de su resultado (una variable global, un archivo, un objeto). El efecto rompe la transparencia referencial. En Haskell **no hay efecto**: "modificar" una estructura es devolver una **copia nueva** (ver `cambiarCriterioEstudio` en 2.6).
 
@@ -102,7 +163,7 @@
 | Reasignar | El valor nuevo pisa al anterior | **No tiene sentido**: `x = x + 1` no es válido (sería una ecuación imposible) |
 | `x = 2` y `x = 3` | Dos asignaciones en el tiempo | Dos puntos distintos del dominio |
 
-*Por qué importa*: sin variables mutables **no hay bucles con contador** → el control se hace con **recursividad** y con funciones de orden superior (2.7 y 2.5). El estado, si hace falta, **viaja como parámetro** (2.7).
+*Por qué importa*: sin variables mutables **no hay bucles con contador** → el control se hace con **recursividad** y con funciones de orden superior (2.7 y 2.8). El estado, si hace falta, **viaja como parámetro** (2.7).
 
 **Variable asociada a un valor (constante).** Una "variable" sin parámetros no es una función: es un **nombre para un valor** (`edadSeniorBurns = 120`). Sirve para legibilidad.
 
@@ -171,7 +232,7 @@ factorial n = n * factorial (n - 1)   -- patrón variable (cualquier otro caso)
 Generar listas: `[1..10]`, `[1,3..16]`, `[8,7..(-2)]`, `[1..]` (infinita).
 
 **Sinónimo de tipo (`type`) — qué es.** Es un **alias**: `type Nombre = String`. Para el compilador `Nombre` y `String` son exactamente lo mismo. **No crea un tipo nuevo ni da seguridad extra**; sirve para **acercar el código al dominio** (expresividad).
-- Un `type` también puede darle nombre a un **tipo de función**: `type Evento = Videojuego -> Videojuego` significa "un evento es una función que transforma un videojuego". Esto es clave: en este paradigma **las funciones son datos** y se las modela como tales.
+- Un `type` también puede darle nombre a un **tipo de función**: `type Mejora = Planta -> Planta` significa "una mejora es una función que transforma una planta". Esto es clave: en este paradigma **las funciones son datos** y se las modela como tales.
 
 **`data` — qué es y por qué.** Crea un **tipo propio** con uno o más **constructores**.
 ```haskell
@@ -187,7 +248,7 @@ nombre (Persona n _) = n                 -- pattern matching para "sacar" el dat
 
 **Múltiples constructores**: `data Color = Rojo | Amarillo | Azul` (enumeración). Pattern matching por constructor; `_` para "el resto".
 
-**`deriving (Show, Eq, Ord, Enum)`**: le pide a Haskell que genere esas instancias automáticamente. Sin `Show` no podés imprimir el valor; sin `Eq` no podés compararlo con `==`. Si el `data` tiene un campo que es una **función**, no se puede derivar `Show` ni `Eq` (las funciones no tienen esas instancias — ver 2.9).
+**`deriving (Show, Eq, Ord, Enum)`**: le pide a Haskell que genere esas instancias automáticamente. Sin `Show` no podés imprimir el valor; sin `Eq` no podés compararlo con `==`. Si el `data` tiene un campo que es una **función**, no se puede derivar `Show` ni `Eq` (las funciones no tienen esas instancias — ver 2.11).
 
 ### 2.5 Composición, aplicación parcial y currificación (el núcleo del paradigma)
 
@@ -274,17 +335,23 @@ empiezaConP = ('p' ==) . head            -- String -> Bool
 
 **`curry` y `uncurry`**: convierten entre las dos formas. `curry suma 1` (de tupla a currificada) permite aplicar parcialmente una función que estaba definida con tupla; `uncurry (+) (3,4)` hace lo inverso.
 
-**Eta reduction (del TP).** Si una definición termina con el parámetro aplicado **solo al final** de una función, se puede **sacar el parámetro** de ambos lados: `f x = g (h x)` ⇒ `f = g . h`. Útil porque compone en vez de nombrar parámetros.
-- ✅ Se aplica cuando el último parámetro aparece **una sola vez, al final**.
-- ❌ No se aplica si el parámetro aparece **más de una vez** o **no está al final** (hay que reacomodar con `flip`, `.`, etc., o dejarlo explícito si queda ilegible).
-- Si queda **menos legible**, no conviene aplicarla.
+**Eta reduction.** Si el último parámetro aparece **una sola vez y al final** de los dos lados del `=`, se puede sacar: `f x = g (h x)` ⇒ `f = g . h`, y `f x = g x` ⇒ `f = g`. Funciona porque Haskell está currificado: sin el último argumento, la función sigue esperándolo.
+
+| Situación | ¿Se puede? | Ejemplo |
+|---|---|---|
+| El parámetro está al final de los dos lados, una sola vez | ✅ | `aptos grupo = (filter esFuerte) grupo` ⇒ `aptos = filter esFuerte` |
+| El parámetro aparece **más de una vez** a la derecha | ❌ | `mejoro c e x = c (e x) > c x` |
+| El parámetro está **en el medio** de la expresión | ❌ | `aplicar fs x = foldl (flip ($)) x fs` |
+| Hay **pattern matching** sobre ese parámetro | ❌ | `largo [] = 0` / `largo (_:xs) = ...` |
+
+Si queda **menos legible**, no conviene aplicarla.
 
 ### 2.6 Funciones como datos: transformaciones y "sin efecto colateral"
 
-**Idea.** Como las funciones son valores, se pueden **guardar en listas, pasar como parámetro, devolver** y **modelar con `type`**. Dos patrones aparecen en el TP y en los finales:
+**Idea.** Como las funciones son valores, se pueden **guardar en listas, pasar como parámetro, devolver** y **modelar con `type`**. Dos patrones aparecen siempre en los finales:
 
 1. **Función-criterio** (`a -> Bool` o `a -> Number`): el comportamiento que *varía* se pasa como dato. En tu apunte, el `Alumno` tiene un campo `criterioEstudio :: Parcial -> Bool` (`estudioso`, `cabulero`, `hijoDelRigor 5`).
-2. **Transformación** (`T -> T`, misma entrada y salida): un `Evento` es `Videojuego -> Videojuego`; `cumplirAnios` o `caminar 10` son `Persona -> Persona`. Como entran y salen del mismo tipo, **se pueden encadenar** con composición o con un `fold`.
+2. **Transformación** (`T -> T`, misma entrada y salida): una `Mejora` es `Planta -> Planta`; un `Amuleto` es `Caballero -> Caballero`; `cumplirAnios` o `caminar 10` son `Persona -> Persona`. Como entran y salen del mismo tipo, **se pueden encadenar** con composición o con un `fold`.
 
 **Sin efecto colateral — ejemplo explicado.**
 ```haskell
@@ -292,7 +359,7 @@ cambiarCriterioEstudio nuevoCriterio alumno = alumno { criterioEstudio = nuevoCr
 ```
 No "modifica" al alumno: devuelve **otro** alumno idéntico salvo el criterio. El original queda igual (transparencia referencial).
 
-**Aplicar una lista de transformaciones en cadena** (patrón del TP): `aplicarEventos eventos juego = foldl (\acum evento -> evento acum) juego eventos`. El juego inicial es el **acumulador** (la semilla); cada evento recibe el resultado del anterior. Es el reemplazo funcional del `for` que va pisando una variable.
+**Aplicar una lista de transformaciones en cadena**: `aplicarMejoras mejoras planta = foldl (\acum mejora -> mejora acum) planta mejoras`. La planta inicial es el **acumulador** (la semilla); cada mejora recibe el resultado de la anterior. Es el reemplazo funcional del `for` que va pisando una variable.
 
 ### 2.7 Recursividad
 
@@ -321,81 +388,396 @@ noHayDivisores minimo maximo n
 
 ### 2.8 Orden superior (el tema más tomado)
 
-**Qué es.** Una función es de **orden superior** si **recibe una función como parámetro o devuelve una función**.
-- `filter even xs`: `filter` es de orden superior (recibe `even`); `even` es de primer orden.
-- `(.)` también es de orden superior (recibe dos funciones y devuelve otra).
+**Qué es.** Una función es de **orden superior** si **recibe una función como parámetro o devuelve una función**. Esto es posible porque en Haskell las funciones son **valores como cualquier otro**: igual que pasás un `Int` o un `Bool`, podés pasar un bloque de comportamiento para que se ejecute **en el momento en que se necesita**.
+- `filter even xs`: `filter` es de orden superior (recibe `even`); `even` es de **primer orden** (recibe un número).
+- `(.)` también es de orden superior: recibe dos funciones y devuelve otra.
+- `modificarVida (+ 2) caballero`: `modificarVida` recibe la función `(+ 2)`, que dice qué hacerle a la vida.
 
-**El problema que resuelve: baja cohesión.** Mirá tres funciones que mezclan *dos* responsabilidades (recorrer la lista **y** decidir quién entra):
+| | Composición (`.`) | Orden superior |
+|---|---|---|
+| Qué hace | **Construye** una función nueva a partir de otras | **Recibe** una función como parámetro |
+| Ejemplo | `palindromo . nombre` (función que dice si el nombre de un cliente es palíndromo) | `filter even [1..10]` |
+| Las funciones involucradas | De primer orden | `filter` es de orden superior, `even` no |
+
+#### El problema que resuelve: baja cohesión
+
+Mirá estas tres funciones. Cada una hace **dos cosas a la vez**: recorrer la lista **y** decidir quién entra.
 ```haskell
-clientesPalindromos (c:cs) | (palindromo . nombre) c = c : clientesPalindromos cs
-                           | otherwise               = clientesPalindromos cs
-clientesQueDeben plata (c:cs) | ((> plata) . deuda) c = c : clientesQueDeben plata cs
-                              | otherwise             = clientesQueDeben plata cs
+clientesPalindromos [] = []
+clientesPalindromos (cliente:clientes)
+    | (palindromo . nombre) cliente = cliente : clientesPalindromos clientes
+    | otherwise                     = clientesPalindromos clientes
+
+clientesQueDeben plata [] = []
+clientesQueDeben plata (cliente:clientes)
+    | ((> plata) . deuda) cliente = cliente : clientesQueDeben plata clientes
+    | otherwise                   = clientesQueDeben plata clientes
+
+clientesConFacturaDe plata [] = []
+clientesConFacturaDe plata (cliente:clientes)
+    | (elem plata . facturas) cliente = cliente : clientesConFacturaDe plata clientes
+    | otherwise                       = clientesConFacturaDe plata clientes
 ```
-El esquema es **idéntico**: solo cambia el criterio. La solución es **separar** el recorrido del criterio y **pasar el criterio como parámetro**: eso es `filter`. Resultado: dos funciones, **cada una con un solo objetivo** (alta cohesión).
+El esquema es **idéntico** en las tres (caso base `[]`, caso recursivo con una guarda y un `otherwise`). Lo **único que cambia es la condición**. La solución es separar las dos responsabilidades: el **recorrido** queda fijo en una función y el **criterio** se pasa como **parámetro**. Esa función es `filter`.
 
-**Beneficios que se piden justificar:**
-1. **Cohesión**: `filter` solo recorre y filtra; el criterio solo decide si un elemento entra.
-2. **Acoplamiento bajo**: `filter` solo conoce el tipo `(a -> Bool)`, no cómo está hecho el criterio. Si hay un error en `palindromo`, no se toca `filter`.
-3. **Testing más simple**: probás el criterio con **un** cliente, sin armar una lista.
-4. **División del trabajo**: una persona hace `filter`, otras hacen criterios; solo coordinan la interfaz `a -> Bool`.
+**Beneficios que se piden justificar (y el razonamiento de cada uno):**
+1. **Cohesión**: antes había *una* función con dos objetivos; ahora hay *dos* funciones con un objetivo cada una: `filter` recorre y filtra, el criterio solo decide si un elemento entra.
+2. **Acoplamiento bajo**: `filter` solo conoce el **tipo** `(a -> Bool)`, no cómo está implementado el criterio. Si hay un error en `palindromo`, no hay que tocar `filter`.
+3. **Testing más simple**: el criterio se prueba con **un solo cliente**, sin armar una lista.
+4. **División del trabajo**: una persona hace `filter` y otras hacen los criterios; solo se ponen de acuerdo en la interfaz `a -> Bool`.
 5. **Reutilización**: el mismo `filter` sirve para cualquier criterio (sin copy-paste).
-6. **Más declarativo**: no decís el orden de recorrido ni cabeza/cola; solo el criterio.
+6. **Más declarativo**: no decís el orden de recorrido ni separás cabeza y cola; solo especificás el criterio.
 
-**Escala de declaratividad** (del módulo 5): pseudocódigo (índices, memoria) → recursión (desaparecen los índices pero seguís separando cabeza/cola y casos) → `filter` (solo el criterio): **máxima declaratividad**.
+**Escala de declaratividad** (de menos a más): pseudocódigo (índices, memoria dinámica, dos variables de iteración) → recursividad (desaparecen los índices, pero seguís separando cabeza/cola y caso base/recursivo, o sea sabés que se procesa **en orden**) → `filter` (solo el criterio; ni siquiera sabés en qué orden se recorre): **máxima declaratividad**.
 
-**Las funciones de orden superior que tenés que saber de memoria**
+---
 
-| Función | Tipo | Qué hace | Ejemplo |
-|---|---|---|---|
-| `filter` | `(a -> Bool) -> [a] -> [a]` | Se queda con los que **cumplen** el criterio | `filter ((> 40) . edad) clientes` |
-| `map` | `(a -> b) -> [a] -> [b]` | **Transforma** cada elemento (la lista resultante puede ser de otro tipo) | `map nombre clientes` |
-| `all` | `(a -> Bool) -> [a] -> Bool` | ¿**todos** cumplen? (`all f = and . map f`) | `all even [2,4,6]` |
-| `any` | `(a -> Bool) -> [a] -> Bool` | ¿**alguno** cumple? (`any f = or . map f`) | `any ((> 1000) . deuda) clientes` |
-| `foldl`/`foldr` | ver abajo | **Reducen** la lista a un solo valor | `foldr (+) 0 [4,5,8]` |
-| `flip` | `(a->b->c) -> b -> a -> c` | Invierte el orden de los dos primeros parámetros | `filter (flip haceMasDe 25) ciudades` |
-| `($)` | `(a -> b) -> a -> b` | Aplica una función; evita paréntesis | `show $ head [1,2]` |
+#### `filter` — seleccionar elementos
 
-Los **paréntesis** en `(a -> Bool)` son obligatorios en el tipo: sin ellos Haskell leería tres parámetros (`a`, `Bool`, `[a]`).
+**Qué hace.** Se queda **solo con los elementos que cumplen** un criterio. No modifica la lista original: devuelve **otra**.
+```haskell
+filter :: (a -> Bool) -> [a] -> [a]
+filter f []     = []
+filter f (x:xs)
+    | f x       = x : filter f xs      -- cumple: lo conservo
+    | otherwise = filter f xs          -- no cumple: lo descarto
+```
+> Los **paréntesis** en `(a -> Bool)` son obligatorios en el tipo. Sin ellos, Haskell leería que `filter` recibe **tres** parámetros separados (`a`, `Bool` y `[a]`) en vez de una función y una lista.
 
-**`map` devuelve una lista de funciones** si le pasás una función de dos parámetros: `map (+) [1,2,3]` ⇒ `[(1+), (2+), (3+)]` (aplicación parcial + currificación).
+*Paso a paso* (`filter even [1,2,3,4]`):
+```
+filter even [1,2,3,4]
+even 1 = False → descarto  → filter even [2,3,4]
+even 2 = True  → conservo  → 2 : filter even [3,4]
+even 3 = False → descarto  → 2 : filter even [4]
+even 4 = True  → conservo  → 2 : 4 : filter even []
+                           → 2 : 4 : []  =  [2,4]
+```
+`filter` **no sabe nada del criterio**: solo sabe que recibe algo de tipo `a -> Bool` y se lo aplica a cada elemento.
 
-**`fold` — reducción.** Combina todos los elementos con una **operación binaria**, "intercalándola": `[4,5,8]` con `(+)` es `4 + 5 + 8`. Con **semilla** (`foldl`/`foldr`) la lista vacía devuelve la semilla (elemento neutro: `0` para suma, `1` para producto, `[]` para concatenar). Sin semilla (`foldl1`/`foldr1`) **fallan con la lista vacía**.
-- `foldl` asocia a **izquierda** y la semilla va a la izquierda: `(((1*4)*5)*8)`. Tipo `(b -> a -> b) -> b -> [a] -> b` (primero acumulador, después elemento).
-- `foldr` asocia a **derecha** y la semilla va a la derecha: `(4*(5*(8*1)))`. Tipo `(a -> b -> b) -> b -> [a] -> b` (primero elemento, después acumulador).
-- Con operaciones **no conmutativas/asociativas** da distinto: `foldl1 (/) [8,2,2] = 2.0` pero `foldr1 (/) [8,2,2] = 8.0`.
+*Ejemplos con el dominio de clientes (`filter` + composición + aplicación parcial):*
+```haskell
+filter ((> 10000) . deuda)      clientes   -- los que deben más de 10.000
+filter (palindromo . nombre)    clientes   -- los de nombre palíndromo
+filter (elem 500000 . facturas) clientes   -- los que tienen una factura de 500.000
+```
+Fijate que el criterio es siempre `(algo . accesor)`: el accesor saca el dato del cliente (`deuda`) y la parte aplicada parcialmente decide (`(> 10000)`). Por eso la composición y la aplicación parcial son tan importantes: son lo que construye los criterios.
 
-**`foldl` vs `foldr` — el razonamiento completo (pregunta de final frecuente):**
+*Cuando el criterio se usa en varios lugares, se le pone nombre (función auxiliar):*
+```haskell
+deudaMayorA :: Float -> Cliente -> Bool
+deudaMayorA monto = (> monto) . deuda      -- eta reduction: sin el parámetro cliente
+
+filter (deudaMayorA 300) clientes
+```
+`deudaMayorA 300` es una aplicación parcial: fija el monto y queda esperando el cliente, o sea es justo la función `Cliente -> Bool` que necesita `filter`.
+
+---
+
+#### `map` — transformar elementos
+
+**Qué hace.** Aplica una función a **cada** elemento y devuelve una lista **nueva con los resultados**. Siempre devuelve una lista **del mismo largo**.
+```haskell
+map :: (a -> b) -> [a] -> [b]
+map f []     = []
+map f (x:xs) = f x : map f xs
+```
+`a` y `b` pueden ser **distintos**: `map` puede ser **heterogéneo** (entra una lista de clientes, sale una lista de nombres).
+
+*Paso a paso* (`map (* 2) [1,2,3]`):
+```
+map (*2) [1,2,3] = (1*2) : map (*2) [2,3]
+                 = 2 : (2*2) : map (*2) [3]
+                 = 2 : 4 : (3*2) : map (*2) []
+                 = 2 : 4 : 6 : []  =  [2,4,6]
+```
+*Ejemplos:*
+```haskell
+map (* 2) [1..5]           -- [2,4,6,8,10]
+map toUpper "hola"         -- "HOLA"  (import Data.Char; un String es una lista de Char)
+map nombre clientes        -- lista de nombres
+map deuda clientes         -- lista de deudas
+map facturas clientes      -- lista de LISTAS de facturas (a = Cliente, b = [Float])
+```
+*`filter` vs `map` (la confusión clásica):* `filter` **cambia cuántos** elementos hay y **no cambia cuáles son**; `map` **no cambia cuántos** hay y **cambia cuáles son**.
+
+*Ejemplo — sumar las longitudes de las palabras:*
+```haskell
+sumarPalabras :: [String] -> Int
+sumarPalabras = sum . map length
+
+sumarPalabras ["paradigmas", "rules", "the", "world"]   -- 10 + 5 + 3 + 5 = 23
+```
+(`map length` convierte la lista de palabras en la lista de sus largos `[10,5,3,5]`; `sum` la reduce a un número. Fijate que la composición **encadena** los dos pasos.)
+
+*Ejemplo — palíndromo ignorando mayúsculas:*
+```haskell
+tieneNombrePalindromo :: Cliente -> Bool
+tieneNombrePalindromo = palindromo . map toLower . nombre
+-- 1) nombre saca el String, 2) map toLower lo pasa a minúsculas, 3) palindromo decide
+```
+
+**`map` puede devolver una lista de funciones.** Si le pasás una función de **dos** parámetros, cada elemento se aplica **parcialmente** y queda a la espera del segundo:
+```haskell
+map (+) [1,2,3]          -- [(1+), (2+), (3+)]  → una lista de funciones
+map ($ 3) [(+1), (*2)]   -- [4,6]  → le aplica el valor 3 a cada función
+```
+
+---
+
+#### `all` y `any` — "¿todos?" y "¿alguno?"
+
+```haskell
+all :: (a -> Bool) -> [a] -> Bool
+all f = and . map f      -- True si TODOS cumplen
+
+any :: (a -> Bool) -> [a] -> Bool
+any f = or . map f       -- True si ALGUNO cumple
+```
+**El razonamiento de la definición** (se entiende con `map` + `and`/`or`): `map f` **convierte la lista en una lista de Bool** (uno por elemento) y `and`/`or` la **reducen a un solo Bool**.
+```
+all even [2,4,6]   = and (map even [2,4,6]) = and [True,True,True]  = True
+any (> 5) [1,7,3]  = or  (map (> 5) [1,7,3]) = or  [False,True,False] = True
+all (> 0) [1..9]   -- True
+any (elem 3) [[6..9], [2..4]]   -- True: la segunda lista contiene el 3
+any ((> 1000) . deuda) clientes -- ¿algún cliente debe más de 1000?
+```
+*Casos borde (los preguntan):* `all f []` = **True** (nadie incumple) y `any f []` = **False** (no hay ninguno que cumpla). Es la misma idea de "verdad vacía" que `forall` en Prolog.
+
+*Patrón derivado — `sumaF`:* "sumar un campo de una lista de estructuras":
+```haskell
+sumaF :: (a -> Float) -> [a] -> Float
+sumaF f = sum . map f
+
+sumaF deuda clientes     -- total de deudas
+sumaF sueldo empleados   -- total de sueldos
+```
+
+---
+
+#### `fold` — reducción (la más difícil de entender, mirala con calma)
+
+**Qué hace.** Combina **todos** los elementos de una lista en **un solo valor**, usando una **operación binaria** que se "intercala" entre los elementos.
+```
+[4,5,8] con (+)   →  4 + 5 + 8          →  17
+[4,5,8] con (*)   →  4 * 5 * 8          →  160
+[4,5,8] con max   →  4 `max` 5 `max` 8  →  8
+[[1,2],[],[3,4]] con (++)  →  [1,2,3,4]
+```
+`map` y `filter` devuelven **listas**; `fold` es lo que se usa cuando el resultado es **otra cosa** (un número, un Bool, un juego, una lista armada distinta).
+
+**Sin semilla: `foldl1` y `foldr1`** (la lista tiene que tener **al menos un elemento**; si está vacía **fallan**).
+```haskell
+sum     = foldl1 (+)
+product = foldl1 (*)
+maximum = foldl1 max
+concat  = foldl1 (++)
+```
+- `foldl1` asocia a **izquierda**: `((4 + 5) + 8)`. `foldr1` asocia a **derecha**: `(4 + (5 + 8))`.
+- Con operaciones **asociativas** (`+`, `*`) da lo mismo. Con las **no asociativas** (`/`, `-`) **da distinto**:
+```haskell
+foldl1 (/) [8,2,2]   -- (8 / 2) / 2 = 2.0
+foldr1 (/) [8,2,2]   --  8 / (2 / 2) = 8.0
+```
+
+**Con semilla: `foldl` y `foldr`.** La **semilla** es el valor inicial: se coloca a la **izquierda** (`foldl`) o a la **derecha** (`foldr`) de la lista, y es lo que se devuelve si la lista está **vacía**. Por eso suele ser el **elemento neutro** de la operación (`0` para suma, `1` para producto, `[]` para concatenar).
+```haskell
+foldl (*) 1 [4,5,8]   -- (((1 * 4) * 5) * 8) = 160
+foldr (*) 1 [4,5,8]   -- (4 * (5 * (8 * 1))) = 160
+
+sum     = foldl (+) 0
+product = foldl (*) 1
+concat  = foldl (++) []
+```
+> **Los tipos son distintos** (esto importa cuando usás `flip`):
+> `foldl :: (b -> a -> b) -> b -> [a] -> b` → la función binaria recibe **primero el acumulador** y después el elemento.
+> `foldr :: (a -> b -> b) -> b -> [a] -> b` → la función binaria recibe **primero el elemento** y después el acumulador.
+
+*La diferencia se ve con una operación no asociativa* (`foldl (-) 10 [1,2,3]` vs `foldr (-) 10 [1,2,3]`):
+```
+foldl (-) 10 [1,2,3] = ((10 - 1) - 2) - 3 = (9 - 2) - 3 = 7 - 3 = 4
+foldr (-) 10 [1,2,3] = 1 - (2 - (3 - 10)) = 1 - (2 - (-7)) = 1 - 9 = -8
+```
+
+**Usando `fold` con lambdas** (la lambda define cómo se combina el acumulador con cada elemento):
+```haskell
+-- Suma total de sueldos
+foldl (\total empleado -> total + sueldo empleado) 0.0 empleados
+-- Lo mismo, más conciso, con composición (en foldr el elemento va primero)
+foldr ((+) . sueldo) 0 empleados
+-- El empleado que más gana (sin semilla: usa los propios empleados)
+foldl1 (\e1 e2 -> if sueldo e1 > sueldo e2 then e1 else e2) empleados
+```
+*Paso a paso* de la primera, con empleados que ganan 100 y 200: `((0 + 100) + 200) = 300`.
+
+**`fold` es la función "madre": `map` y `length` se pueden definir con `foldr`.**
+```haskell
+map f  = foldr ((:) . f) []
+-- foldr ((:) . (2 *)) [] [4,3,7]  →  8 : (6 : (14 : []))  =  [8,6,14]
+--   ((:) . (2*)) x acc = (2*x) : acc   → transforma el elemento y lo agrega adelante del resto
+
+length = foldr incr 0
+         where incr _ acc = acc + 1
+-- foldr incr 0 [7,8,9]  →  incr 7 (incr 8 (incr 9 0))  →  incr 9 0 = 1 → incr 8 1 = 2 → incr 7 2 = 3
+```
+Entender esto sirve para ver que `fold` **no es solo para sumar**: es el esquema general de "recorrer una lista y acumular algo".
+
+##### `foldl` vs `foldr` — el razonamiento completo (pregunta de final frecuente)
 ```haskell
 foldr f i []     = i
-foldr f i (x:xs) = f x (foldr f i xs)     -- queda "f x _" PENDIENTE hasta que vuelva la recursión
+foldr f i (x:xs) = f x (foldr f i xs)     -- NO es recursivo a la cola
 
 foldl f i []     = i
-foldl f i (x:xs) = foldl f (f i x) xs     -- la llamada recursiva es lo ÚLTIMO que se hace
+foldl f i (x:xs) = foldl f (f i x) xs     -- SÍ es recursivo a la cola
 ```
-- **`foldl` es recursivo a la cola** (tail recursion): el resultado parcial `(f i x)` pasa como **nueva semilla**; no queda nada pendiente, así que no hace falta guardar estado → memoria constante, **no hay Stack Overflow** en listas enormes.
-- **`foldr` no es recursivo a la cola**: cada paso deja una operación pendiente (`1 + (2 + (3 + …))`) → con 10.000 elementos hay 10.000 operaciones apiladas → puede dar Stack Overflow.
-- **Pero con listas infinitas se invierte la ventaja:**
-  - `foldl` **solo puede devolver algo en el caso base** (lista vacía), porque en el caso recursivo solo se llama a sí mismo. Con una lista infinita **nunca llega** → no termina.
-  - `foldr` puede devolver en **cualquier paso**: si `f x` ya determina el resultado sin necesitar el segundo argumento, gracias a la **evaluación diferida** nunca se evalúa `foldr f i xs`.
+
+**¿Qué es la recursividad a la cola (tail recursion)?** Una función es recursiva a la cola cuando la llamada recursiva es **lo último que hace**, sin ninguna operación pendiente después. Si es lo último, el programa **no necesita recordar** en qué estado estaba antes de llamarse: puede descartar el frame actual y reemplazarlo por el nuevo → **memoria constante** sin importar el tamaño de la lista.
+
+*`foldl` — el resultado de cada paso se convierte en la nueva semilla, no queda nada pendiente:*
+```
+foldl (+) 0 [1,2,3]
+foldl (+) 1 [2,3]      -- calculó (0+1)=1 y lo pasa como nueva semilla
+foldl (+) 3 [3]        -- calculó (1+2)=3
+foldl (+) 6 []         -- calculó (3+3)=6
+6                      -- lista vacía: devuelve la semilla
+```
+*`foldr` — cada llamada queda esperando a la siguiente:*
+```
+foldr (+) 0 [1,2,3]
+1 + (foldr (+) 0 [2,3])        -- la suma espera el resultado de la llamada recursiva
+1 + (2 + (foldr (+) 0 [3]))
+1 + (2 + (3 + (foldr (+) 0 [])))
+1 + (2 + (3 + 0))  →  1 + (2 + 3)  →  1 + 5  →  6
+```
+Con 10.000 elementos hay 10.000 operaciones pendientes apiladas → puede dar **Stack Overflow** en `foldr`.
+
+**Pero con listas infinitas se invierte la ventaja. ¿Por qué?**
+- En `foldl`, el **único lugar donde se devuelve un valor** es el caso base (lista vacía). En el caso recursivo solo se llama a sí mismo. El flujo es siempre `llamada → llamada → … → lista vacía → recién ahí devuelve`: no hay ningún punto intermedio donde pueda decir "ya sé el resultado, paro acá". Con una lista infinita **nunca llega**.
+- En `foldr`, `f x` se evalúa **antes** que la llamada recursiva. Si `f x` ya determina el resultado **sin necesitar el segundo argumento**, gracias a la **evaluación diferida** nunca se evalúa `foldr f i xs`.
 ```haskell
-foldr (&&) False (repeat False)   -- False: False && _ = False, no mira el resto → TERMINA
-foldl (&&) False (repeat False)   -- necesita llegar a [] → NO termina
+foldr (&&) False (repeat False)   -- False: (&&) False _ = False, no mira el resto → TERMINA
+foldl (&&) False (repeat False)   -- necesita llegar a [] y la lista es infinita → NO termina
 ```
-> En una frase: **`foldl` solo puede devolver cuando la lista se terminó; `foldr` puede devolver en cualquier paso.**
+> En una frase: **`foldl` solo puede devolver algo cuando la lista se terminó; `foldr` puede devolver en cualquier paso.**
 
-| Situación | Conviene |
-|---|---|
-| Lista finita, operación que no puede cortocircuitar (suma, producto) | `foldl` |
-| Lista potencialmente infinita / operación que puede cortar antes | `foldr` |
+| | `foldl` | `foldr` |
+|---|---|---|
+| Asociatividad | Izquierda | Derecha |
+| Estado entre llamadas | Lo pasa como nueva semilla | Lo guarda en el stack |
+| Operaciones pendientes | Ninguna | Una por elemento |
+| Stack Overflow en listas grandes | No | Puede dar |
+| Listas infinitas | ✗ Nunca termina | ✓ Puede terminar (lazy evaluation) |
+| Conviene cuando | Lista finita y operación que no corta (suma, producto) | Lista posiblemente infinita u operación que puede cortar antes |
 
-**Aplicar una lista de funciones en cadena.** `foldr ($) 0 [(^6), (2*), (1+)]` ⇒ `(^6) $ (2*) $ (1+) $ 0` ⇒ 64: aplica de **derecha a izquierda**. Con `foldl` hay que usar `flip ($)` porque `foldl` pasa primero la semilla: `foldl (flip ($)) 0 [(1+), (2*), (^6)]` (aplica de izquierda a derecha). Esto es lo que usás para aplicar **una lista de transformaciones** (`Persona -> Persona`, `Videojuego -> Videojuego`) a un valor.
+##### Aplicar una lista de funciones en cadena: `foldr ($)` y `foldl (flip ($))`
+Muy usado en los finales: tenés una **lista de transformaciones** (`Persona -> Persona`, `Planta -> Planta`) y un valor, y querés aplicarlas todas.
 
-**`flip` como adaptador.** Si `haceMasDe :: Ciudad -> Float -> Bool` pero `filter` necesita una función que reciba **la ciudad al final**, `flip haceMasDe 25` fija el `25` y deja pendiente la ciudad, **sin modificar** la definición original.
+- **`foldr ($)`** funciona directo porque `($)` espera **primero la función y después el valor**, que es justo el orden de `foldr` (elemento primero). Aplica **de derecha a izquierda**:
+```haskell
+foldr ($) 0 [(^6), (2*), (1+)]
+-- (^6) $ (2*) $ (1+) $ 0
+-- (^6) $ (2*) $ 1        -- (1+) 0 = 1
+-- (^6) $ 2               -- (2*) 1 = 2
+-- 64                     -- (^6) 2 = 64
+```
+- **`foldl ($)` da error**: `foldl` pasa **primero la semilla y después el elemento**, o sea `semilla $ función`, que intenta usar el **valor como si fuera función** (`0 $ (1+)`). La solución es **`flip ($)`**, que invierte el orden (primero el valor, después la función). Aplica **de izquierda a derecha**:
+```haskell
+foldl (flip ($)) 0 [(1+), (2*), (^6)]
+-- (1+) a 0 = 1  →  (2*) a 1 = 2  →  (^6) a 2 = 64
+```
+Dan lo mismo (`64`), pero las funciones están en la lista en **orden inverso**.
+
+*Con `Persona -> Persona`:*
+```haskell
+foldr ($) persona [cumplirAnios, caminar 10, hacerseAmigoDe "Toby"]
+-- aplica de derecha a izquierda: primero hacerseAmigoDe, luego caminar 10, luego cumplirAnios
+```
+*Lo mismo con una lambda:* `foldl (\plantaAcumulada mejora -> mejora plantaAcumulada) planta mejoras` aplica las mejoras **en el orden de la lista**. La lambda es un `flip ($)` escrito a mano (acumulador primero, función después), y la planta inicial es la **semilla**.
+
+---
+
+#### `flip` — invertir los parámetros
+
+```haskell
+flip :: (a -> b -> c) -> b -> a -> c
+flip f y x = f x y
+```
+`flip (-) 1 10` es `10 - 1 = 9` (invierte el orden de los dos primeros parámetros).
+
+**Caso de uso: `flip` como adaptador.** Tenés `haceMasDe :: Ciudad -> Float -> Bool` (primero la ciudad, después la temperatura), pero `filter` necesita una función que reciba **la ciudad al final**:
+```haskell
+data Ciudad = Ciudad { nombre :: String, tempPromedio :: Float }
+haceMasDe ciudad temp = tempPromedio ciudad > temp
+
+filter (haceMasDe ???? 25) ciudades    -- no se puede: el 25 es el segundo parámetro
+filter (flip haceMasDe 25) ciudades    -- ✓: flip invierte el orden y el 25 queda fijado
+```
+`flip haceMasDe 25` es una aplicación parcial de la función invertida: queda esperando la ciudad. `flip` **encaja una función en un contexto sin modificar su definición original** (útil si es de una biblioteca o se usa en otros lugares).
+
+---
+
+#### `$` — aplicación de función
+
+```haskell
+($) :: (a -> b) -> a -> b
+f $ x = f x
+```
+Aplica una función a un valor, pero con la **precedencia más baja**: sirve para **evitar paréntesis**.
+```haskell
+show (head [1,2])              show $ head [1,2]
+(take 1 . filter even) [1..10]   take 1 . filter even $ [1..10]
+```
+Además `($)` es una **función** como cualquier otra, por eso se puede pasar a `foldr`, `map`, etc. (`map ($ 3) fs`, `foldr ($) x fs`).
+
+---
+
+#### Resumen: qué función uso para qué
+
+| Quiero... | Función | Resultado |
+|---|---|---|
+| Quedarme con algunos elementos | `filter criterio` | Lista (más corta) |
+| Transformar todos los elementos | `map f` | Lista (mismo largo) |
+| Saber si **todos** / **alguno** cumplen | `all` / `any` | `Bool` |
+| Reducir la lista a **un valor** (total, máximo, juego final) | `foldl` / `foldr` (o `foldl1`/`foldr1` sin semilla) | Cualquier tipo |
+| Aplicar una lista de funciones a un valor | `foldr ($)` / `foldl (flip ($))` | El valor transformado |
+| Adaptar el orden de parámetros | `flip` | Función |
+
+*Combinadas (lo habitual):* "total de deuda de los clientes morosos" = `sum . map deuda . filter ((> 1000) . deuda)`. Se lee de derecha a izquierda: filtro los morosos, tomo sus deudas, las sumo.
+
+**Errores comunes (cuestan puntos):**
+- Pasarle a `filter` una función que **no devuelve `Bool`** (o a `map`/`all` un criterio mal armado): fijate siempre en el **tipo** esperado.
+- Poner los parámetros de la lambda de `foldl` al revés (en `foldl` es `\acumulador elemento`, en `foldr` es `\elemento acumulador`).
+- Usar `foldl1`/`foldr1` o `maximum` sobre una lista que puede estar **vacía** (fallan).
+- Usar `foldl` sobre una lista infinita esperando que termine.
+- Olvidar los paréntesis en el tipo `(a -> Bool)`.
 
 ### 2.9 Lambdas y `where`
 
 **Qué es una lambda.** Una **función anónima**: `\x -> x * x`, `\x y -> x + y`. Se define **en el lugar de uso**, sin nombre. Viene del cálculo lambda (`λx.x*x`; la barra `\` es la letra λ).
+
+```haskell
+(\x -> x * x) 2        -- 4
+(\x y -> x + y) 2 3    -- 5
+(\x y -> x + y) 2      -- devuelve una función (está currificada, admite aplicación parcial)
+```
+
+Después de la `\` van los parámetros separados por espacio, y `->` los separa del cuerpo (lo que devuelve).
+
+**Ejemplo descriptivo con `fold`** (total de cuerdas de una lista de guitarras):
+
+```haskell
+foldl (\totalCuerdas guitarra -> totalCuerdas + cuerdas guitarra) 0 guitarras
+```
+
+- `foldl` necesita una función de tipo `b -> a -> b`: recibe el **acumulador** (`totalCuerdas`, un número) y **un elemento** (`guitarra`), y devuelve el acumulador nuevo.
+- Esa función no existe con nombre y no se arma limpio con composición, así que se escribe **en el lugar** como lambda.
+- Con `guitarras = [criolla (6 cuerdas), bajo (4), docecuerdas (12)]` y semilla `0`:
+
+```
+0  → 0 + 6   = 6
+6  → 6 + 4   = 10
+10 → 10 + 12 = 22   ← resultado
+```
 
 **`where`.** Definición local con nombre dentro de una función (`where discriminante = b*b - 4*a*c`): se entiende mejor y no contamina el ámbito global. Lo que se define en `where` puede usar los parámetros de la función (**clausura**: la función local "captura" lo que la rodea).
 
@@ -443,9 +825,9 @@ foldl (&&) False (repeat False)   -- necesita llegar a [] → NO termina
 | `foldl`, `length`, `sum`, `reverse`, `last`, `maximum` | **No termina** (necesita el final) |
 | `head . filter p` | Termina **si existe** algún elemento que cumple `p` |
 
-**Resultados posibles** (razonamiento del TP, 3.3): una función como "¿todos los pasos suben?" sobre una lista infinita **puede dar `False`** (se encuentra un paso que no sube y el `&&` corta), pero **no puede dar `True`**: `True` exigiría comprobar **todos** los elementos y la lista no termina → divergiría.
+**Resultados posibles**: una función como "¿la lista es creciente?" sobre una lista infinita **puede dar `False`** (encuentra un par que no sube y el `&&` corta), pero **no puede dar `True`**: `True` exigiría comprobar **todos** los elementos y la lista no termina → divergiría.
 
-**Definición recursiva de lista infinita**: `soloVacias = temporadaVacia : soloVacias` es válido porque no se construye al definirla, sino a medida que se pide el siguiente elemento.
+**Definición recursiva de lista infinita**: `unos = 1 : unos` es válido porque no se construye al definirla, sino a medida que se pide el siguiente elemento.
 
 ### 2.11 Sistema de tipos (módulo 7)
 
@@ -478,31 +860,80 @@ foldl (&&) False (repeat False)   -- necesita llegar a [] → NO termina
 
 **`deriving` vs `instance`.** `deriving (Eq, Ord, Show)` genera las instancias **automáticamente** (para `Ord`, siguiendo el orden de declaración de los constructores / de los campos). Si ese comportamiento no sirve, se escribe `instance Ord Persona where (>) a b = edad a > edad b`. Se cuida que `Eq` y `Ord` sean **coherentes** entre sí. **Definición mínima**: lo mínimo que hay que implementar (de `Eq` alcanza con `==` *o* `/=`; el otro sale del método default).
 
-**Método para inferir el tipo de una expresión** (se pide siempre):
-1. Identificá cuántos parámetros tiene (explícitos + los implícitos de una composición final).
-2. Para cada uno, mirá **cómo se usa**: ¿se aplica como función? (entonces es `x -> y`). ¿Se suma? (`Num`). ¿Se compara con `>`? (`Ord`). ¿Con `==`? (`Eq`). ¿Es lista? (`[a]`).
-3. Unificá: si dos parámetros se combinan (se suman, se comparan, son el mismo elemento), **tienen el mismo tipo**.
-4. Mirá qué **devuelve** (último paso de la composición, guardas, caso base).
-5. Escribí el tipo con las **restricciones** antes del `=>`.
+**Cómo inferir un tipo a mano (se pide siempre).**
 
-*Ejemplo propio, paso a paso:* `g f xs = filter ((> 10) . f) xs`
-- `filter` recibe un predicado `b -> Bool` y una lista `[b]`.
-- El predicado es `(> 10) . f`: `f` produce algo que se compara con `> 10` → ese resultado es `Ord` y `Num`; llamémoslo `c`. Entonces `f :: b -> c`.
-- `xs :: [b]`; devuelve `[b]`.
-- Tipo final: `g :: (Ord c, Num c) => (b -> c) -> [b] -> [b]`.
+**La idea.** Haskell ya sabe el tipo de las funciones del lenguaje (`+`, `>`, `map`, `filter`, `head`...). Cuando las usás con tus parámetros, tus parámetros **tienen que encajar** con lo que esas funciones piden. Inferir es preguntarse, parámetro por parámetro: *¿qué tiene que ser esto para que funcione?*
 
-### 2.12 Cómo aparece todo esto en el TP (videojuegos) y en los finales
+Las preguntas que te hacés siempre:
 
-El diseño del TP sirve como ejemplo de **qué conceptos nombrar y dónde**:
-- `type Evento = Videojuego -> Videojuego` y `type Criterio = Videojuego -> Number`: **funciones como datos** (type synonyms de tipos función).
-- `aplicarEventos = foldl (\acum evento -> evento acum) juego eventos`: **orden superior** (`foldl` recibe una lambda) + **estado como acumulador** (reemplaza un `for` mutable).
-- `mejoroSegun criterio evento juego = criterio (evento juego) > criterio juego`: **orden superior** (`criterio` es parámetro) y composición aplicada a mano.
-- `aplicarEventosQue comparacion criterio temporada juego = aplicarEventos (filter cumple ...) juego where cumple evento = ...`: la **abstracción central**. Concentra: orden superior (recibe `comparacion` y `criterio`), `filter` (recibe `cumple`), **clausura** (`cumple` usa `comparacion`, `criterio` y `juego` sin recibirlos como parámetros) y **aplicación parcial** (los tres usos fijan solo dos argumentos).
-- `soloEventosQueMejoranPrecio = aplicarEventosQue (>) precioBase`: sin parámetros explícitos → **aplicación parcial pura** (y eta reduction).
-- La recursión con pattern matching (`impactosAscendentes`) para la parte "solo recursividad", con **estado acumulado** (`siguiente = aplicarTemporada t juego` se pasa en la llamada).
-- Las listas infinitas (`map parchear [1..]`, `soloVacias`) + `&&`: ejemplo de **lazy evaluation y cortocircuito**.
+| Pregunta | Si la respuesta es sí... |
+|---|---|
+| ¿Se multiplica, se suma, se compara con un número? | es `Num` |
+| ¿Se compara con `>`, `<`? | es `Ord` |
+| ¿Se compara con `==`? | es `Eq` |
+| ¿Está aplicado a algo (`f x`)? | es una **función** `_ -> _` |
+| ¿Se pasa a `map`, `filter`, etc.? | **copio el tipo de esa función** y veo qué lugar ocupa |
+| ¿Dos cosas se suman o se comparan entre sí? | son del **mismo tipo** (misma letra) |
+| ¿No se usa para nada en especial? | cualquier tipo (`a`), sin restricción |
 
-**Qué te piden en el final (los 6 enunciados de 2026), y cómo responder:**
+*Ejemplo de final (clase 9):*
+
+```haskell
+f x y = (> 10) . head . filter (x y) . map y
+```
+
+**¿Cuántos parámetros tiene?** Se ven dos, `x` e `y`. Pero la definición termina en una **composición**: lo de la derecha del `=` es una función que todavía espera algo (la lista que entra al `map`). Entonces hay un **tercer parámetro escondido**, una lista. El tipo va a tener esta forma:
+
+```haskell
+f :: (tipo de x) -> (tipo de y) -> (tipo de la lista) -> (resultado)
+```
+
+Ahora se va pieza por pieza, **de derecha a izquierda**, porque ese es el orden en que pasan los datos por la composición.
+
+**1) `map y`: ¿qué es `y`?** Se pasa a `map`, así que copio el tipo de `map` y veo qué lugar ocupa:
+
+```haskell
+map :: (a -> b) -> [a] -> [b]
+map     y          lista
+```
+
+- `y` está en el lugar de `(a -> b)` → **`y :: a -> b`**
+- la lista está en el lugar de `[a]` → **la lista es `[a]`**
+- de acá sale un `[b]`
+
+**2) `filter (x y)`: ¿qué es `x`?** Copio el tipo de `filter`:
+
+```haskell
+filter :: (b -> Bool) -> [b] -> [b]
+filter    (x y)
+```
+
+- A `filter` le llega el `[b]` del paso anterior, entonces el predicado es `b -> Bool`.
+- Ese predicado es `x y`, o sea `x` **aplicado** a `y`. Entonces `x` es una función que recibe a `y` (que es `a -> b`) y devuelve el predicado (`b -> Bool`) → **`x :: (a -> b) -> b -> Bool`**
+- de acá sale otro `[b]`
+
+**3) `head`: ¿qué sale?** `head :: [b] -> b`. Del `[b]` sale un solo `b`.
+
+**4) `(> 10)`: ¿qué devuelve todo?**
+- Al `b` se lo compara con `>` → `b` es **`Ord`**
+- y se lo compara con `10`, que es un número → `b` es **`Num`**
+- `>` devuelve `Bool` → **el resultado es `Bool`**
+
+**Juntar todo.** Reemplazo cada parte de la forma del principio por lo que encontré, y las restricciones van adelante del `=>`:
+
+```haskell
+f :: (Ord b, Num b) => ((a -> b) -> b -> Bool) -> (a -> b) -> [a] -> Bool
+--                     ^^^^^^^^^^^^^^^^^^^^^^^    ^^^^^^^^    ^^^    ^^^^
+--                     x                          y           lista  resultado
+```
+
+**Errores comunes:**
+- Olvidarse del parámetro escondido cuando la definición termina en composición.
+- Un `> 10` aporta **dos** restricciones: `Ord` por el `>` y `Num` por el `10`.
+- Usar letras distintas para cosas que tienen que ser del mismo tipo.
+- Olvidarse de los paréntesis cuando un parámetro es una función: `(a -> b)`.
+
+### 2.12 Cómo aparece todo esto en los finales y cómo responder
 
 | Consigna | Cómo responder |
 |---|---|
@@ -511,9 +942,16 @@ El diseño del TP sirve como ejemplo de **qué conceptos nombrar y dónde**:
 | "¿Qué conceptos se aplican? ¿dónde? ¿para qué?" | Por cada concepto: **nombre + línea concreta + para qué sirve**. Conceptos: orden superior, composición, aplicación parcial, currificación, pattern matching, guardas, lambdas, `where`/clausura, recursividad, listas por comprensión, lazy evaluation, **división en subtareas** (funciones chicas con una responsabilidad) |
 | "Reescribí para que aparezcan los conceptos que faltan" | Extraé el predicado grande a una función con nombre (subtareas), componé/aplicá parcialmente en vez de lambda, pasá lo que varía como parámetro |
 | "¿Se puede evaluar con lista infinita?" | Método de 2.10 (qué mira la función, ¿puede cortar?) |
+| "¿Se puede conocer el resultado de aplicar **todas** las de una lista infinita? ¿Y cada una por separado?" | **Todas en cadena** (`fold`): no, el resultado depende de la última y no existe. **Cada una por separado** (`map`): sí, cada resultado es independiente y se puede pedir una parte finita (`take n`) |
 | "¿Más declarativa? ¿más expresiva?" | Respondé por separado (2.0): declarativa = menos *cómo* (sin recorrido ni acumulador explícito); expresiva = más clara por nombres/estructura |
 | "¿Es de orden superior? ¿usa aplicación parcial?" | Mostrá **la parte del código** (qué función recibe otra función; qué función se aplicó con menos argumentos) |
 | "Mejorá esta función" | Buscar: guarda que devuelve `True`/`False`, lambda innecesaria, recursión que es un `filter`/`map`/`fold`, repetición de lógica, parámetro que se puede sacar (eta reduction) |
+
+**Sintaxis que aparece en los enunciados:**
+- **Record update**: `planta { hidratacion = 70 }` crea una **copia** con ese campo cambiado.
+- **Secciones**: `(/ 2)`, `(+ 20)`, `(> 15)`, `("Explorador " ++)`. **Ojo**: `(- 1)` es el número −1, no una sección; se usa `subtract 1`.
+- **`Number`** en los enunciados es un número genérico (biblioteca de la cátedra).
+- **`:` vs `++`**: `x : lista` agrega **un elemento adelante**; `lista ++ [x]` junta **dos listas** (así se agrega al final).
 
 ### 2.13 Trampas V/F en Funcional (con el razonamiento de cada una)
 - **"En Haskell se puede modificar una variable."** Falso: no hay asignación destructiva; una "modificación" es un valor nuevo. (2.1)
@@ -533,7 +971,7 @@ El diseño del TP sirve como ejemplo de **qué conceptos nombrar y dónde**:
 
 ## 3. LÓGICO (Prolog)
 
-> **Cómo leer esta sección**: igual que Funcional: (1) **qué es**, (2) **por qué existe / razonamiento**, (3) **ejemplo explicado**, (4) **cómo aparece en el examen / trampas**. Armada sobre tus clases 12 a 17 (incluye PlUnit) y el TP del roster de MMA.
+> **Cómo leer esta sección**: igual que Funcional: (1) **qué es**, (2) **por qué existe / razonamiento**, (3) **ejemplo explicado**, (4) **cómo aparece en el examen / trampas**. Armada sobre tus clases 12 a 17 (incluye PlUnit) y los ejercicios de parciales.
 
 ### 3.0 La idea de fondo: programar sin algoritmo
 
@@ -562,7 +1000,7 @@ humano(socrates).
   - **Extensión**: enumerar todos los casos con **hechos** (`animal(tigre). animal(oso).`). Incómodo o inviable para conjuntos grandes/infinitos, y no aporta más información que la que se escribió.
   - **Comprensión**: describir el conjunto con una **regla/condición** (`a(X) :- X > 2, X < 6.`).
 
-*Ejemplo del TP (por qué `luchador/1` es hecho y no regla):* si se dedujera de `entrena/2`, **Fede** (que no entrena nada) **no existiría** como individuo en las consultas, aunque el enunciado dice que forma parte del roster. Ese conocimiento **no se deduce de ningún otro hecho**, así que **debe estar escrito**. Se acepta una redundancia mínima a propósito. *Idea:* un individuo existe en el universo solo si aparece en algún hecho.
+*Por qué a veces un individuo se escribe como hecho aunque no participe de nada:* si `persona/1` se dedujera de `programa/2`, alguien que no programa ningún lenguaje **no existiría** en las consultas. Ese conocimiento **no se deduce de ningún otro hecho**, así que **debe estar escrito** (`persona(juan).`). *Idea:* un individuo existe en el universo solo si aparece en algún hecho.
 
 ### 3.2 Consultas, variables y unificación
 
@@ -644,12 +1082,12 @@ outsider(Persona) :-
 **Functores — qué son.** Un **término compuesto**: un nombre + argumentos (`piso(triangulo, guardia)`). Se identifica por **functor/aridad** (`piso/2`).
 - **NO es un predicado**: no se consulta, no es verdadero ni falso; es un **dato** (individuo compuesto). Lo único que los distingue de un predicado es **la posición**: lo de afuera se demuestra, lo de adentro es información.
 - **NO es una función**: no calcula ni devuelve nada, **agrupa** información que va junta.
-- **Mismo nombre, dos roles**: `disciplina(jiuJitsu, piso)` (átomo `piso/0`) vs `sabe(mora, piso(triangulo, guardia))` (functor `piso/2`). Prolog no se confunde, los distingue por aridad.
+- **Mismo nombre, dos roles**: `bebida(vino)` (átomo `vino/0`) vs `toma(ana, vino(malbec, 2020))` (functor `vino/2`). Prolog no se confunde, los distingue por aridad.
 
-**Para qué sirven (razonamiento del TP):**
-1. **Filtrado gratis por unificación**: `sabe(Quien, golpe(_, cabeza))` solo unifica con técnicas de golpe a la cabeza; lo hace el motor, no lo programás.
-2. **Polimorfismo** (paraguas): un único `sabe/2` consultable para los tres tipos de técnica (`sabe(mora, Tecnica)` da todas), y el **pattern matching distingue el tipo solo cuando hace falta**. Con predicados separados (`piso/3`, `golpe/3`, `lance/3`) harían falta tres consultas y juntar listas → **más indirección**.
-3. **Mantener junta la identidad**: *el nombre solo no identifica la técnica* (la patada a la cabeza no es la patada a la pierna). Si separás el nombre del criterio en dos predicados, **perdés información** (`patada` aparecería con cabeza **y** pierna para Vale).
+**Para qué sirven:**
+1. **Filtrado gratis por unificación**: `toma(Quien, vino(malbec, _))` solo unifica con vinos malbec; lo hace el motor, no lo programás.
+2. **Polimorfismo** (predicado paraguas): un único `toma/2` sirve para todos los tipos de bebida (`toma(ana, Bebida)` da todas), y el **pattern matching distingue el tipo solo cuando hace falta**. Con predicados separados (`tomaVino/3`, `tomaCerveza/3`) harían falta varias consultas y juntar listas → **más indirección**.
+3. **Mantener junta la identidad**: si el nombre solo no identifica al individuo (una *patada a la cabeza* no es una *patada a la pierna*), separar las partes en dos predicados **pierde información**: ya no se sabe qué zona va con cada persona.
 
 > **Frase modelo**: *el functor mantiene junta la información que identifica al individuo y a la vez deja un único predicado consultable de forma polimórfica.*
 
@@ -704,11 +1142,11 @@ terminoAnio(Alumno, Anio) :-
 | F | V | V |
 | F | F | **V** |
 
-Consecuencias típicas (ejemplos propios y del TP): *"todos los jugadores del equipo están lesionados"* es **verdadero** para un equipo **sin jugadores**; *"todas las materias del año están aprobadas"* es **verdadero** para un año **sin materias**; *"todas las técnicas de Fede son contundentes"* es verdadero porque Fede **no sabe ninguna**. Se arregla agregando un generador que **obligue a que el individuo exista** (`anio(Anio)`, `luchador(L)`) o, si la lectura del enunciado lo exige, una condición que pida al menos un caso (`sabe(L, _)`; ojo: puede reintroducir repetidos).
+Consecuencias típicas: *"todos los jugadores del equipo están lesionados"* es **verdadero** para un equipo **sin jugadores**; *"todas las materias del año están aprobadas"* es **verdadero** para un año **sin materias**; *"pasó todas las pruebas"* es verdadero para una pieza **que no fue testeada**. Se arregla agregando un generador que **obligue a que el individuo exista** (`anio(Anio)`, `testeo(Pieza, _)`) o una condición que pida al menos un caso (ojo: puede reintroducir repetidos → `distinct`).
 
 **"Pasarse de rosca"**: si además generás `Materia` **antes** del `forall` (`materia(Materia, Anio), forall(materia(Materia, Anio), ...)`), el `forall` se queda **sin variables libres**: el universo pasa a ser una sola materia concreta y equivale a decir "aprobó **alguna**", no "todas". Hay que dejar **exactamente** la variable que corresponde cuantificar libre, **ni una más**.
 
-**Mal uso frecuente (TP):** `esTemible(L) :- luchador(L), sabe(L, T), esContundente(T).` **no** dice "todas son contundentes": dice "**sabe alguna** contundente" y además repite a L por cada técnica. *Un objetivo se satisface una vez por cada forma de demostrarlo: nunca "mira todas juntas".* Para "todas" hace falta `forall`.
+**Mal uso frecuente:** `aproboTodas(A, Anio) :- alumno(A), materia(M, Anio), aprobo(A, M).` **no** dice "aprobó todas": dice "**aprobó alguna**" y además repite al alumno por cada materia aprobada. *Un objetivo se satisface una vez por cada forma de demostrarlo: nunca "mira todas juntas".* Para "todas" hace falta `forall`.
 
 **Equivalencia `forall` ↔ `not`:**
 ```
@@ -724,6 +1162,31 @@ forall(C, A)       ≡   not((C, not(A)))
 **"¿Se puede resolver sin `forall`?"** Sí, con la equivalencia: `not((Condicion, not(Consecuencia)))`, **ligando antes** con generador. Es lógicamente lo mismo, pero menos legible.
 
 **"Al menos uno de cada uno" vs "todos":** *todos los ingredientes de la receta están en la alacena* → `forall(ingrediente(R, I), tiene(A, I))`; *para cada materia del año, el alumno aprobó **al menos un** final* → `forall(materia(M, Anio), (final(M, F), aprobo(Alumno, F)))` (la acción lleva su propio generador de `F`: existe alguno).
+
+**Las tres formas de cuantificar** (se ven juntas en casi todos los ejercicios):
+
+| El enunciado dice... | Herramienta | Ejemplo |
+|---|---|---|
+| "**existe alguno**" | Un objetivo común (puede repetir soluciones) | `programa(P, L), esDificil(L)` |
+| "**ninguno**" | `not` sobre la existencia (con generador antes) | `not((programa(P, L), esDificil(L)))` |
+| "**todos**" | `forall` | `forall(programa(P, L), esDificil(L))` |
+
+**Variables del `forall`: cuál va ligada y cuál no.** Traducí el enunciado a *"Existe **[lo fijo]** tal que, para todo **[lo que se recorre]**, se cumple **[la verificación]**"*.
+- **Lo fijo** ("una misma persona", "el usuario", "el alumno") se **liga antes** del `forall`, con un generador. Si aparece por primera vez **adentro**, se busca de nuevo en cada vuelta y **puede ser distinto en cada una**.
+- **Lo que se recorre** ("todos los posts", "todas las materias") va **libre** en la primera parte del `forall`.
+- *Ejemplo:* "un usuario tiene fans si **una misma persona** le dio me gusta a **todos** sus posts":
+```prolog
+tieneFans(Usuario) :-
+    post(Usuario, _),                                   % liga Usuario (y exige que tenga posts)
+    meGusta(Fan, _),                                    % liga Fan: la MISMA persona en todas las vueltas
+    forall(post(Usuario, Post), meGusta(Fan, Post)).    % recorre Post
+```
+
+**Elegir bien el generador.** Tiene que proponer **cada individuo una vez** y no dejar a nadie afuera:
+- `persona(P)` genera **personas** (una vez cada una).
+- `programa(P, _)` genera **pares persona-lenguaje**: la misma persona sale **una vez por cada lenguaje** (repetidos), y quien no programa nada **no aparece**.
+
+**`forall` no repite; lo existencial sí.** `forall` revisa todos los casos internamente y se satisface **a lo sumo una vez**. Una condición existencial escrita como objetivo común se satisface **una vez por cada forma de demostrarla** → si el predicado devuelve repetidos, el problema está en lo existencial (se arregla con `distinct`).
 
 #### `findall/3` — juntar todas las soluciones en una lista
 **Qué es.** `findall(Template, Consulta, Lista)`: junta en `Lista` **todos** los valores de `Template` para los que `Consulta` se cumple. **Nunca falla**: si no hay soluciones, `Lista = []`.
@@ -744,9 +1207,9 @@ Otros puntos:
 - **`findall` colapsa soluciones repetidas en una sola** porque siempre se satisface **exactamente una vez** (útil para evitar duplicados al preguntar si la lista quedó vacía), aunque la lista tenga repetidos (y no es la forma elegante de evitar duplicados).
 
 #### `distinct/2` — evitar soluciones repetidas
-`distinct(Testigo, Objetivo)` deja pasar `Objetivo` **una sola vez por cada valor distinto de `Testigo`**. *El testigo debe ser aquello que **no querés que se repita en la respuesta*** (si el predicado devuelve luchadores, el testigo es el luchador; si usás otro, puede volver a duplicar cuando haya dos casos distintos). **Cuándo usarlo:** cuando hay no determinismo real que duplica la respuesta (por ejemplo, un luchador que entrena 3 disciplinas de parado y se demuestra 3 veces). **Cuándo no:** si con los datos reales no hay duplicación (un *choicepoint* **no es** una solución repetida): agregarlo es ruido.
+`distinct(Testigo, Objetivo)` deja pasar `Objetivo` **una sola vez por cada valor distinto de `Testigo`**. *El testigo debe ser aquello que **no querés que se repita en la respuesta*** (si el predicado devuelve personas, el testigo es la persona; si usás otro, puede volver a duplicar cuando haya dos casos distintos). **Cuándo usarlo:** cuando hay no determinismo real que duplica la respuesta (por ejemplo, una persona que programa 3 lenguajes difíciles y se demuestra 3 veces). **Cuándo no:** si con los datos reales no hay duplicación (un *choicepoint* **no es** una solución repetida): agregarlo es ruido.
 
-> **Idea clave del TP:** *un objetivo **no devuelve `true`**: se satisface tantas veces como formas haya de demostrarlo.* Por eso un predicado puede devolver al mismo individuo **varias veces**. Se detecta **solo** probando en modo **inversible** (`findall(L, pred(L), Ls)`), nunca con una consulta puntual.
+> **Idea clave:** *un objetivo **no devuelve `true`**: se satisface tantas veces como formas haya de demostrarlo.* Por eso un predicado puede devolver al mismo individuo **varias veces**. Se detecta **solo** probando en modo **inversible** (`findall(L, pred(L), Ls)`), nunca con una consulta puntual.
 
 ### 3.9 Recursividad
 
@@ -776,8 +1239,8 @@ ancestro(Ancestro, Persona) :-                                            % caso
 - **Predicados individuales vs lista ("arista")**: `jugoCon(pablo, rasti). jugoCon(pablo, bloques).` vs `jugoCon(pablo, [rasti, bloques])`. Si el **orden importa** → lista; si no, o no se sabe, **predicados individuales** (más simples de consultar y combinar). Heurística: *entre dos alternativas sin ventaja clara, elegir la más simple.*
 - **Functores vs predicados separados**: functores ⇒ un predicado "paraguas" (`tiene/2`) consultable **polimórficamente** con pattern matching; predicados separados ⇒ más **indirección** (consultar cada uno y combinar).
 - **Normalización**: usar un **identificador unívoco** (en vez de escribir la misma ciudad de tres formas) evita redundancia e inconsistencias, a costa de mantener la tabla de identificadores.
-- **Hechos vs reglas**: hecho = conocimiento que **no se deduce de nada**; regla = todo lo que se puede inferir. Guardar como hecho algo deducible es **redundancia** → **inconsistencias** (si Mora asciende de cinturón y el hecho del judo queda escrito a mano, la base se contradice; con la regla, se recalcula sola). Ejemplo TP: separar `cinturonObtenido/3` (lo que otorgó la disciplina; hechos) de `cinturon/3` (lo que se reconoce, con equivalencias; reglas).
-- **Dato repetido en cada hecho** (como el tipo de disciplina en `entrena/3`): ponerlo **una sola vez** en `disciplina/2` evita la inconsistencia.
+- **Hechos vs reglas**: hecho = conocimiento que **no se deduce de nada**; regla = todo lo que se puede inferir. Guardar como hecho algo deducible es **redundancia** → **inconsistencias** (si cambia el dato del que se deduce y el hecho quedó escrito a mano, la base se contradice; con la regla, se recalcula sola).
+- **Dato repetido en cada hecho** (como la categoría de un producto repetida en cada `venta/3`): ponerlo **una sola vez** en `producto/2` evita la inconsistencia.
 - **Acoplamiento**: grado en que los componentes **se conocen**. Un acoplamiento es **adecuado** cuando un cambio **se propaga solo hasta donde tiene sentido**. Ejemplo: si `nota/3` pasa a guardar una **lista** de notas, hay que tocar `aprobo/2` pero **no** `terminoAnio/2` (que sigue trabajando con los mismos individuos). *Medir cuán lejos se propaga un cambio es una forma concreta de evaluar el acoplamiento.* En `ciudadInteresante` con `copada/1` polimórfico, agregar un tipo nuevo de lugar solo requiere **una cláusula nueva de `copada/1`**: es **bajo acoplamiento**.
 
 ### 3.11 Code smells (el catálogo de la cursada)
@@ -823,7 +1286,7 @@ test("quiénes ganan buen sueldo", set(Persona == [electra, loki])) :-          
 
 **Consejos:** no se testean **hechos** (ya son ciertos) ni lo que **no existe** (por universo cerrado es falso); para predicados **no determinísticos** conviene ir a `set`; los tests **individuales** identifican rápido *qué clase* falló, los de **`set`** dan cobertura exhaustiva. Para detectar **soluciones repetidas** hay que testear **en modo inversible** (`findall` + comparar con lo esperado).
 
-### 3.13 Cómo aparece todo esto en el final (los 6 enunciados de 2026) y cómo responder
+### 3.13 Cómo aparece todo esto en el final y cómo responder
 
 | Consigna | Cómo responder |
 |---|---|
@@ -836,6 +1299,8 @@ test("quiénes ganan buen sueldo", set(Persona == [electra, loki])) :-          
 | "Comparar dos soluciones en declaratividad y expresividad" | **Declaratividad** = menos *cómo*: ¿arma listas intermedias? ¿hay contadores/`length`/`findall` innecesarios? **Expresividad** = ¿se entiende la regla con solo leerla (nombres, estructura)? Respondelas **por separado** y con la línea concreta |
 | "Cambio de requerimiento: de *todos* a *al menos uno*" | Cuantificador (3.8): `forall` ↔ objetivo existencial; "uno de cada uno" = `forall` con generador adentro |
 | V/F: "inversible", "declarativo", "usa polimorfismo" | **Inversible**: ¿todas las variables llegan ligadas a lo no inversible? **Declarativo**: ¿evita `findall`/`length`/contadores innecesarios? **Polimorfismo**: ¿distintos functores tratados por una misma consulta con pattern matching? |
+| "Relación simétrica" (la base guarda un solo orden) | **Dos cláusulas**, una por orden: `aliados(A, B) :- tratado(A, B).` y `aliados(A, B) :- tratado(B, A).` Es inversible porque los hechos ligan las dos variables. **Nunca** `aliados(A, B) :- aliados(B, A).` (loop infinito) |
+| "Al menos N **distintos**" | `findall` + `length`, con `distinct` adentro para no contar dos veces al mismo, y con generador antes para que el `findall` no mezcle |
 | "¿Qué resultado da? (con functores, `findall`, `is`)" | Rastreá la consulta paso a paso: qué se liga, qué da cada `findall` (listas), y verificá si algún `is`/comparación recibe una variable libre (error) |
 
 ### 3.14 Trampas V/F en Lógico (con el razonamiento de cada una)
@@ -847,7 +1312,7 @@ test("quiénes ganan buen sueldo", set(Persona == [electra, loki])) :-          
 - **"`findall` con variable libre da error."** Falso: **mezcla** resultados silenciosamente. (3.8)
 - **"El orden de las condiciones no importa."** No cambia el significado lógico, pero sí **terminación**, **orden de soluciones** y el funcionamiento de `not`/`is`/comparaciones. (3.4 y 3.9)
 - **"Un predicado que devuelve una vez true es determinístico."** Un objetivo se satisface **tantas veces como formas de demostrarlo**: puede dar el mismo individuo repetido. (3.8, `distinct`)
-- **"Si un predicado no es inversible está mal."** No necesariamente: `is/2`, comparaciones, `esContundente` **no pueden** serlo; lo importante es **saber respecto de qué** y cómo se arregla (generador). (3.6)
+- **"Si un predicado no es inversible está mal."** No necesariamente: `is/2` y las comparaciones **no pueden** serlo; lo importante es **saber respecto de qué** y cómo se arregla (generador). (3.6)
 - **"En lógico se puede definir el OR dentro de una regla con una coma."** Falso: la coma es **AND**; el OR son **dos cláusulas**. (3.4)
 - **"`findall` + `member` está siempre mal."** Es un *smell* típico, pero tiene excepciones legítimas (dominio ya en lista, recursivos). (3.11)
 - **"Los hechos negativos hay que declararlos."** Falso: por **universo cerrado** no se escriben. (3.3)
@@ -856,7 +1321,264 @@ test("quiénes ganan buen sueldo", set(Persona == [electra, loki])) :-          
 
 ## 4. OBJETOS (Wollok)
 
-> **Cómo leer esta sección**: igual que las anteriores: (1) **qué es**, (2) **por qué existe / razonamiento**, (3) **ejemplo explicado**, (4) **cómo aparece en el examen / trampas**. Armada sobre tus clases 21 a 27, el parcial modelo y los dos TPs.
+> **Cómo leer esta sección**: igual que las anteriores: (1) **qué es**, (2) **por qué existe / razonamiento**, (3) **ejemplo explicado**, (4) **cómo aparece en el examen / trampas**. Armada sobre tus clases 21 a 27 y los ejercicios de parciales.
+
+### Glosario rápido de Objetos (para repasar antes de leer el resto)
+
+Definición corta + ejemplo mínimo. El desarrollo completo está en la sección entre paréntesis.
+
+**Conceptos base**
+
+| Concepto | Qué es | Ejemplo |
+|---|---|---|
+| **Objeto** | Algo que **sabe hacer cosas** (métodos) y **recuerda cosas** (atributos). (4.0) | `pepita` sabe volar y recuerda su energía |
+| **Mensaje** | Lo que le **pedís** a un objeto. Es el **qué**. (4.1) | `pepita.volar(10)` |
+| **Método** | El **código** con el que el objeto responde un mensaje. Es el **cómo**. (4.1) | `method volar(km) { energia -= km }` |
+| **Interfaz** | El conjunto de mensajes que un objeto **entiende**. (4.1) | `pepita` entiende `volar`, `comer`, `energia` |
+| **Encapsulamiento** | El objeto resuelve lo suyo y quien lo usa no necesita saber cómo. (4.1) | Le pedís `cuenta.extraer(100)`, no le tocás el saldo |
+| **Delegación** | Pedirle a otro objeto lo que **él** sabe, en vez de hacerlo vos con sus datos. (4.9) | `grupo.puedeVerlo(alguien)` y no `grupo.miembros().contains(alguien)` |
+| **Estado** | Los atributos de un objeto: lo que recuerda. (4.2) | `var energia = 100` |
+| **Identidad** | Cada objeto es **él mismo** y ningún otro, aunque otro tenga los mismos datos. (4.6) | Dos libros con el mismo título son dos objetos distintos |
+| **Polimorfismo** | Objetos distintos entienden **el mismo mensaje**, y quien lo manda **no necesita saber cuál es**. (4.3) | `empleado.sueldo()` sirve para `galvan` y para `baigorria` |
+| **Abierto/cerrado** | Agregar un caso nuevo = **crear** algo, no **modificar** lo que ya existe. | Un tipo de post nuevo = una clase nueva, sin tocar `Post` |
+
+**Clases, objetos y herencia**
+
+| Concepto | Qué es | Ejemplo |
+|---|---|---|
+| **Clase** | **Molde** para crear varios objetos con el mismo comportamiento. (4.5) | `class Libro { ... }` |
+| **Instancia** | Un objeto creado a partir de una clase, con **sus propios valores**. (4.5) | `new Libro(precio = 500)` |
+| **wko** (objeto bien conocido) | Un objeto **único**, con nombre, que se escribe directamente. Sin `new`. (4.5) | `object pepita { ... }` |
+| **Herencia** | Una clase **es un** caso particular de otra, y hereda su comportamiento. Es fija: un objeto no cambia de clase. (4.7) | `class Petrel inherits Ave` |
+| **`override`** | La subclase **redefine** un método heredado. (4.7) | `override method volar(km) { ... }` |
+| **`self`** | El objeto que está ejecutando el método (el receptor). (4.7) | `self.volar(1)` |
+| **`super`** | Ejecutar la versión del método **de la superclase**. (4.7) | `super(km)` adentro de un `override` |
+| **Clase abstracta** | Superclase que **no se instancia**: solo agrupa lo común. (4.7) | Nunca hacés `new Ave()` |
+| **Composición** | Un objeto **tiene** a otro y le delega. Se puede **cambiar** en cualquier momento. (4.8) | `post.tipoDePublicacion(publico)` |
+| **Herencia vs. composición** | "**Es un**" y no cambia → herencia. "**Tiene un**" o puede cambiar → composición. (4.8) | La disciplina del pesista cambia → composición |
+
+**Patrones** (4.10)
+
+| Patrón | Qué es | Se reconoce cuando el enunciado dice... |
+|---|---|---|
+| **Strategy** | Un objeto **delega** una decisión en otro objeto **intercambiable** (composición). | "cada uno decide distinto", "puede cambiar", "se agregan nuevos criterios" |
+| **Template Method** | La superclase arma el algoritmo y deja **un paso** para que cada subclase lo complete (herencia). | "todos hacen X **y además** algo propio" |
+| **Composite** | Algo que **contiene cosas de su mismo tipo**, y se trata igual a lo simple y a lo compuesto. | "un grupo de tareas es una tarea", "carpetas con carpetas" |
+
+### Sintaxis de Wollok que se pregunta
+
+#### `method ... = ...` vs. `method ... { ... }`
+
+Son **dos formas de escribir el cuerpo** de un método:
+
+```wollok
+object pepita {
+  var energia = 100
+
+  method energia() = energia                 // con =  → una sola expresión, devuelve su valor
+  method estaCansada() = energia < 20        // con =  → pregunta
+
+  method volar(km) { energia = energia - km }   // con {} → acción, no devuelve nada
+
+  method energiaDespuesDeVolar(km) {         // con {} y return → varias líneas que devuelven algo
+    const gasto = km * 2
+    return energia - gasto
+  }
+}
+```
+
+| Forma | Qué hace | Cuándo se usa |
+|---|---|---|
+| `method x() = expresion` | **Devuelve** el valor de la expresión. No hace falta `return`. | **Preguntas**: calcular o consultar algo |
+| `method x() { ... }` | Ejecuta las líneas. **No devuelve nada**, salvo que pongas `return`. | **Acciones**: cambiar estado (efecto) |
+| `method x() { ...  return algo }` | Varias líneas y después devuelve algo. | Preguntas que necesitan pasos intermedios |
+
+**Regla para recordar:** `=` es "**esto vale...**" (una pregunta); `{}` es "**hacé esto**" (una acción). Error típico: poner llaves y olvidarse el `return`, y el método devuelve vacío.
+
+#### `var` / `const` / `property`
+
+```wollok
+class Ave {
+  var energia = 100              // atributo que puede cambiar, sin acceso desde afuera
+  const nombre                   // atributo fijo (se le da valor en el new)
+  var property edad = 0          // genera edad() (getter) y edad(nueva) (setter)
+  const property especie         // genera solo especie() (getter)
+}
+```
+
+| Declaración | ¿Se puede reasignar? | ¿Qué mensajes genera? |
+|---|---|---|
+| `var x` | Sí | Ninguno: solo se usa adentro |
+| `const x` | No | Ninguno |
+| `var property x` | Sí | `x()` para consultar y `x(nuevo)` para cambiar |
+| `const property x` | No | Solo `x()` para consultar |
+
+Ojo: `property` es solo para **atributos**, no se usa adentro de un método. Y `const` fija **la referencia**, no el objeto: una lista `const` puede recibir `add`.
+
+#### Crear objetos
+
+```wollok
+object pepita { ... }                            // wko: ya existe, no se hace new
+class Libro { const precio }                     // clase: es un molde
+const libro = new Libro(precio = 500)            // instancia: new + valores con nombre
+```
+
+#### Bloques (las "lambdas" de Wollok)
+
+```wollok
+libros.filter({ libro => libro.esCaro() })      // devuelve otra lista con los caros
+libros.map({ libro => libro.precio() })         // devuelve la lista de precios
+libros.sum({ libro => libro.precio() })         // suma los precios
+libros.all({ libro => libro.esCaro() })         // ¿todos son caros?
+libros.forEach({ libro => libro.aumentar(10) }) // acción sobre cada uno (efecto)
+amigos.flatMap({ amigo => amigo.posts() })      // map + juntar todo en una sola lista
+```
+
+`filter`, `map`, `sum`, `all`, `any` **preguntan** (no cambian nada). `forEach` es para **acciones**.
+
+### Diagramas para estudiar (con las convenciones de la cátedra)
+
+Cada caja tiene **tres partes**: nombre, atributos y métodos.
+
+```
+┌──────────────────┐
+│ Libro            │   ← nombre
+├──────────────────┤
+│ precio           │   ← atributos
+├──────────────────┤
+│ esCaro()         │   ← métodos
+│ aumentar(monto)  │
+└──────────────────┘
+```
+
+**Las tres flechas:**
+
+```
+Herencia ("es un")              Asociación ("tiene", lo guarda)     Usa (no lo guarda)
+triángulo hacia la superclase   línea llena + atributo + 1 o *      línea punteada
+
+    ┌───────┐                   ┌─────────┐ posts *  ┌──────┐       ┌──────┐     ┌──────────┐
+    │  Ave  │                   │ Persona │─────────▶│ Post │       │ Club │┄┄┄┄▶│ Comision │
+    └───△───┘                   └─────────┘          └──────┘       └──────┘ usa └──────────┘
+        │                       (var posts = [])                    (la recibe por parámetro)
+   ┌────┴────┐
+   │ Petrel  │
+   └─────────┘
+(class Petrel inherits Ave)
+```
+
+- **`1`** si el atributo guarda **un** objeto (`const autor`). **`*`** si guarda **una colección** (`const posts = []`).
+- Los **wko** se dibujan marcados como `(wko)`. Las **instancias** (como `const libro = new Libro(...)`) **no** van.
+
+**Strategy** (composición: el objeto **tiene** una estrategia intercambiable):
+
+```
+┌──────────────────┐ criterio 1 ┌───────────────────┐
+│ Alumno           │───────────▶│ estudiaPara(p, a) │ (interfaz común)
+├──────────────────┤            └─────────▲─────────┘
+│ criterio         │            ┌─────────┼──────────┐
+├──────────────────┤       ┌────┴─────┐ ┌─┴────┐ ┌───┴──────────┐
+│ estudiaPara(p)   │       │estudioso │ │ vago │ │ hijoDelRigor │
+└──────────────────┘       │ (wko)    │ │(wko) │ │ (wko)        │
+                           └──────────┘ └──────┘ └──────────────┘
+ Nota — Strategy: Alumno delega en su criterio, que se puede cambiar.
+```
+
+**Template Method** (herencia: la superclase arma el algoritmo y deja un hueco):
+
+```
+┌──────────────────────────────┐
+│ Contenido                    │   esInteresante() = presupuesto > 5M
+├──────────────────────────────┤                     && self.cumpleCriterio()
+│ presupuesto                  │
+├──────────────────────────────┤
+│ esInteresante()              │   ← template method (concreto)
+│ cumpleCriterio()  (abstracto)│   ← el hueco (va en cursiva)
+└──────────────△───────────────┘
+        ┌──────┴───────┐
+┌───────┴──────┐ ┌─────┴────────┐
+│ Serie        │ │ Pelicula     │
+├──────────────┤ ├──────────────┤
+│ temporadas   │ │ anioEstreno  │
+├──────────────┤ ├──────────────┤
+│ cumpleCri... │ │ cumpleCri... │   ← cada una completa el hueco
+└──────────────┘ └──────────────┘
+```
+
+**Composite** (la rama **contiene** cosas de su mismo tipo):
+
+```
+              ┌───────────────┐
+              │ Tarea         │◀────────────┐
+              ├───────────────┤             │ subtareas *
+              │ costoTotal()  │             │
+              └───────△───────┘             │
+           ┌──────────┴───────────┐         │
+   ┌───────┴───────┐      ┌───────┴─────────┴┐
+   │ TareaSimple   │      │ TareaCompuesta   │
+   ├───────────────┤      ├──────────────────┤
+   │ tiempo        │      │ subtareas        │
+   └───────────────┘      └──────────────────┘
+ Nota — Composite: la flecha que vuelve a Tarea es lo que permite anidar.
+```
+
+### Ejemplos mínimos de los conceptos más tomados
+
+**Polimorfismo** (sin `if`, cada uno responde a su manera):
+
+```wollok
+object galvan    { method sueldo() = 15000 }
+object baigorria { var empanadas = 0  method sueldo() = empanadas * 15 }
+
+object gimenez {
+  var dinero = 300000
+  method pagarA(empleado) { dinero -= empleado.sueldo() }   // no sabe quién es
+}
+```
+
+**Lo contrario del polimorfismo** (lo que se critica en los parciales):
+
+```wollok
+method sueldo(empleado) {
+  if (empleado.tipo() == "fijo") return 15000
+  else return empleado.empanadas() * 15        // un tipo nuevo obliga a modificar esto
+}
+```
+
+**Herencia + `super`:**
+
+```wollok
+class Ave {
+  var energia = 100
+  method volar(km) { energia -= km }
+}
+class Petrel inherits Ave {
+  var kmVolados = 0
+  override method volar(km) {
+    super(km)                    // hace lo de Ave
+    kmVolados += km              // y además lo suyo
+  }
+}
+```
+
+**Composición** (el comportamiento que cambia es un objeto aparte):
+
+```wollok
+class Pesista {
+  var property disciplina                                // se puede cambiar
+  method horasDeEntreno() = disciplina.horas(self)
+}
+// pesista.disciplina(crossfit)  → mismo pesista, otra disciplina
+```
+
+**Delegación** (preguntarle al que sabe):
+
+```wollok
+// Mal: el post revisa la lista de otro
+autor.amigos().contains(alguien)
+// Bien: le pregunta a la persona
+autor.esAmigoDe(alguien)
+```
 
 ### 4.0 La idea de fondo
 
@@ -890,6 +1612,9 @@ test("quiénes ganan buen sueldo", set(Persona == [electra, loki])) :-          
 - **`var`** vs **`const`**: `var` se puede **reasignar**; `const` **no** (la referencia queda fija). **`const` no hace inmutable al objeto al que apunta**: una colección `const` puede cambiar su contenido (se agregan/quitan elementos); lo que no cambia es **a qué colección apunta**.
 - **Relación bidireccional**: hace falta una referencia en cada sentido, y hay que **mantenerlas sincronizadas** (costo de diseño).
 - **Referencias globales (wko usado directamente por nombre):** *no es buena práctica*: Juan queda **atado para siempre** a `firulais`; no hay forma de cambiar esa referencia dinámicamente. **Genera soluciones rígidas.** Es preferible tener una referencia propia (parámetro o atributo `var`/`const`).
+- **El estado lo modifica el propio objeto**: en vez de un setter para que otro haga la cuenta desde afuera (`cuenta.saldo(cuenta.saldo() - 100)`), una acción del propio objeto (`cuenta.extraer(100)`).
+- **Estado vs. calculable**: si un dato se puede **calcular** a partir de otro (el nivel a partir de la experiencia), no se guarda: se calcula en un método. Guardarlo obliga a **mantener dos datos sincronizados**.
+- **Números mágicos**: un valor suelto como `0.6` se nombra (`const porcentajeDisponible = 0.6`).
 - **Identidad**: cada objeto "sabe que es él mismo y ningún otro". Dos referencias son **idénticas** si apuntan **al mismo objeto**.
 - **Compartir objetos**: un mismo objeto puede ser referenciado por varios (Juan y Tefi comparten a Firulais): cualquier cambio de estado se ve en ambos.
 
@@ -987,6 +1712,8 @@ class Petrel inherits Ave {
 ```
 *Por qué `super` y no `self.volar(...)`:* si el método redefinido llamara a `self.volar(...)`, el lookup volvería a encontrar **el mismo método de `Petrel`** → **loop infinito**.
 
+*Qué va entre los paréntesis de `super`:* `super` **no lleva nombre de método**: siempre llama al **mismo** método que estás redefiniendo, en la superclase. Entre paréntesis van **los argumentos que ese método necesita**: `volar(km)` → `super(km)`; `esDerrochon()` → `super()`.
+
 | Pseudo-variable | ¿Dónde empieza el lookup? | ¿Cuándo se usa? |
 |---|---|---|
 | **`self`** | En la **clase del objeto receptor** (el lookup no cambia) | Para enviarle mensajes **al propio objeto** (la torcaza hace `self.volar(1)` y reutiliza lo de `Ave`) |
@@ -996,7 +1723,7 @@ En ambos casos **el objeto receptor es el mismo**; solo cambia **desde dónde se
 
 **Clases abstractas y concretas.** **Abstracta**: agrupa comportamiento de sus subclases y **no se instancia** (`Ave`). **Concreta**: tiene sentido instanciarla. En Wollok **no hace falta declararlo**: si nunca se hace `new Ave()`, es abstracta "naturalmente". Un **método abstracto** no tiene cuerpo: obliga a las subclases a implementarlo. No todas las superclases son abstractas.
 
-**Qué se reutiliza con herencia — dos formas:** (1) **agregar** comportamiento usando lo heredado (`Salon.cuantoCobra` usa `self.costoBase(...)` heredado de `Proveedor`); (2) **redefinir** lo heredado (`override` + `super`).
+**Qué se reutiliza con herencia — dos formas:** (1) **agregar** comportamiento usando lo heredado (la `Torcaza` hace `self.volar(1)` usando el `volar` de `Ave`); (2) **redefinir** lo heredado (`override` + `super`).
 
 **Herencia de wko**: un wko puede heredar de una clase; el lookup arranca **en el propio wko**, luego su clase, luego las superclases.
 
@@ -1021,6 +1748,13 @@ En ambos casos **el objeto receptor es el mismo**; solo cambia **desde dónde se
 - Si lo que distingue a los objetos **puede cambiar durante su vida** → **composición** (la pesista cambia de disciplina con `pesista.disciplina(otra)`; la tarea cambia su complejidad).
 - Si es **intrínseco y no va a cambiar** → **herencia** es válida (una tarea simple **no se convierte** en compuesta).
 - Si hay **dos criterios de clasificación independientes** (simple/compuesta **y** complejidad mínima/media/máxima): **la herencia permite un solo punto de vista** → uno va por herencia y el otro por **composición**. ¿Cuál? Se le **pregunta al usuario** qué cambia (respuesta del ejemplo: la complejidad cambia, simple↔compuesta no → herencia para simple/compuesta, composición para la complejidad).
+
+**Cuándo la herencia SÍ está bien** (las tres cosas a la vez):
+1. **"Es un"**: el objeto es un caso particular del otro (un petrel **es un** ave), no lo "tiene".
+2. **Es intrínseco, no temporal**: el objeto pertenece a esa clase **toda su vida**.
+3. **Cambia poco comportamiento y el resto se comparte entero** (y con `super` se reutiliza lo que no cambia).
+
+**Qué cuesta la composición** (para justificar por qué no siempre conviene): **más objetos**; hacen falta **mensajes públicos extra** para que la estrategia le pueda preguntar cosas al objeto; se pierde `super`. Se paga a cambio de poder **cambiar en tiempo de ejecución**: si el enunciado no lo pide, la herencia puede ser más simple.
 
 **La señal clásica de herencia mal usada — explosión de subclases:** `PedidoExpressConEfectivo`, `PedidoExpressConTarjeta`, `PedidoNormalConEfectivo`, `PedidoNormalConTarjeta`… Hay **dos dimensiones que varían independientemente** (tipo de pedido × medio de pago) y se las mezcló en una sola jerarquía → **N × M clases**, duplicación, y **un pedido no puede cambiar de medio de pago** (la clase queda fija). Solución: **composición**: el pedido **tiene** un medio de pago (objeto polimórfico) y se lo puede cambiar. Agregar un medio nuevo = **una clase nueva**; agregar un tipo de pedido nuevo = **una clase nueva**, sin multiplicar.
 
@@ -1064,7 +1798,8 @@ object estudioso { method estudiaPara(parcial, alumno) = true }
 object vago      { method estudiaPara(parcial, alumno) = !alumno.aproboUltimoExamen() }
 object hijoDelRigor { method estudiaPara(parcial, alumno) = parcial.esDificil() }
 ```
-*Ejemplos de la cursada:* criterio de estudio del alumno, disciplina del pesista, **complejidad** de la tarea (reemplaza números mágicos y `if`s repetidos en dos lugares), criterio de derroche del cliente, criterio de colapso de la caja, cargo del funcionario.
+*En una oración:* "en vez de resolverlo él, el objeto se lo pregunta a otro objeto que tiene guardado, y ese otro se puede cambiar".
+*Ejemplos:* criterio de estudio del alumno, disciplina del pesista, **complejidad** de la tarea (reemplaza números mágicos e `if`s), tipo de publicación de un post, preferencia de un miembro de una comisión.
 *Beneficios:* sin `if`/números mágicos; responsabilidades separadas (**testeables por separado**); cambio **dinámico**; aparece una **abstracción nueva** que estaba escondida. *Costos:* **más objetos**; construir es más complejo; el comportamiento queda **distribuido** en otro objeto.
 *Si las estrategias necesitan datos distintos:* la firma debe incluir **todo lo que cualquiera necesite** (`validarCausa(causa, funcionario)`) para **seguir siendo polimórficas**.
 *Discusión de diseño (pasar `self` o solo el dato):* `complejidad.costo(tarea)` (menos cambios de interfaz si hace falta otro dato, pero más acoplamiento posible) vs `complejidad.costo(tiempo)` (menos acoplamiento, pero hay que cambiar la firma si cambia lo que se necesita). **Es un trade-off.**
@@ -1086,6 +1821,7 @@ class Pelicula inherits Contenido {
   override method cumpleCriterioInteresante() = anioEstreno == new Date().year()
 }
 ```
+*En una oración:* "la superclase escribe la cuenta una vez y deja un hueco; cada subclase completa solo el hueco".
 *Por qué es mejor que usar `super` en cada subclase:* con `super` cada subclase **puede olvidarse de llamarlo** y saltear la validación común; con el template method **el esqueleto no se toca** y si una subclase no implementa la primitiva, **falla**.
 *Cuántos objetos hay:* **uno** (una serie o película), pero necesita **al menos dos clases** para tener el comportamiento completo. El lookup: `serie.esInteresante()` → se encuentra en `Contenido` → dentro, `self.cumpleCriterioInteresante()` → `self` es la serie → el lookup **vuelve a empezar en `Serie`**.
 *Uso:* el **orden/estructura** del algoritmo es fijo y varían ciertos pasos; se basa en **herencia**.
@@ -1105,6 +1841,8 @@ Se **combinan**: `Pesista` usa Strategy con su `disciplina`, y `Disciplina` usa 
 class TareaSimple    { const tiempo  method costoTotal() = tiempo * 25 }
 class TareaCompuesta { const subtareas = []  method costoTotal() = subtareas.sum({ t => t.costoTotal() }) }
 ```
+*En una oración:* "la hoja y la rama entienden los mismos mensajes, y la rama contiene componentes del tipo general, así que se pueden anidar".
+*En el diagrama hay dos flechas* entre la rama y la superclase: la **herencia** (la rama **es un** componente, por eso se la usa igual que a una hoja) y la **asociación** `subtareas *` (la rama **tiene** componentes). Con las dos juntas se puede anidar.
 *Ejemplo:* archivos y directorios (se puede abrir/copiar/eliminar a ambos; un archivo nunca se convierte en directorio). *Cuándo:* "algo contiene cosas **de su mismo tipo**" ("sub-causas de cualquier tipo, incluso complejas").
 > ⚠️ **Composite ≠ composición.** *Composición:* un objeto **conoce a otro** (un cliente tiene proyectos, una tarea tiene su complejidad). *Composite:* una **jerarquía de ramas y hojas polimórficas** donde las ramas contienen otros componentes del mismo tipo.
 
@@ -1169,7 +1907,7 @@ class TareaCompuesta { const subtareas = []  method costoTotal() = subtareas.sum
 6. **Una nota por patrón** (Template Method, Strategy, Composite) indicando el rol de cada clase. *Dónde se ve cada uno:* **Template Method** = superclase con el método concreto y el abstracto; **Strategy** = asociación hacia la interfaz/superclase de las estrategias; **Composite** = la flecha de la **rama** que **vuelve a la superclase** (`TareaCompuesta → Tarea`, atributo `subtareas`, `*`).
 7. **Coherencia con el código**: cada `inherits` = herencia; cada atributo que referencia a otra clase = asociación (`const x = []` → `*`); la **multiplicidad** debe coincidir.
 
-### 4.14 Cómo aparece todo esto en el final (los 6 enunciados de 2026) y cómo responder
+### 4.14 Cómo aparece todo esto en el final y cómo responder
 
 **Receta para "solución superadora (con diagrama)":**
 1. **Listar los problemas** (cada uno con su concepto: `if` por tipo, herencia por criterio que cambia, lógica repetida, responsabilidad mal ubicada, efecto antes de validar…).
@@ -1194,6 +1932,11 @@ class TareaCompuesta { const subtareas = []  method costoTotal() = subtareas.sum
 
 **Detección de errores conceptuales** (consigna "detectar errores y corregir"): strings/booleanos como "tipo" (`tipo == "metodo"`); **valores o nombres hardcodeados**; variables locales como acumuladores con `forEach` (usar `sum`/`all`/`count`); **`||` vs `&&`** mal puestos respecto del enunciado (leer los "y"/"o" con lupa); **efectos colaterales** donde el enunciado dice que no debe haberlos (si la validación falla, no debe haber cambios); **retorno inconsistente** (devolver un string de error en vez de lanzar excepción); **estado modificado desde afuera** (rompe encapsulamiento); **`var` donde alcanza `const`**.
 
+**Otros planteos que se repiten:**
+- **Evaluadores / criterios / comisión** ("un conjunto de X que **todos** deben aprobar"): cada criterio es un objeto que entiende el mismo mensaje (`acepta(candidato)`) y el grupo los recorre con `all`. Si un criterio tiene varias condiciones, puede ser un objeto que contiene otros criterios (**Composite**). Para no repetir lógica entre criterios parecidos, **parametrizarlos** (`new MinimoDeHoras(minimo = 15)`).
+- **"Qué cambios habría que hacer si se agrega X"**: contá cuántas clases hay que **tocar** vs. cuántas hay que **crear**. Nombrá: polimorfismo, delegación, composición, abierto/cerrado.
+- **"Qué conceptos se aplicaron y qué beneficio aportan"**: el beneficio tiene que ser **concreto**: "se puede agregar X sin tocar Y", "se puede cambiar Z en tiempo de ejecución", "cada objeto tiene una responsabilidad", "no se repite lógica".
+
 *Para un método con efecto condicionado (estilo "si no se puede, no debe haber efectos"):* **primero la pregunta** (`puedeHacerlo(...)`, sin efectos), **después la acción**; un "doble costo" o un "mínimo cero" se **delega al objeto que sabe** (polimorfismo) y el piso va **en un solo lugar**.
 
 ### 4.15 Trampas V/F en Objetos (con el razonamiento de cada una)
@@ -1215,9 +1958,9 @@ class TareaCompuesta { const subtareas = []  method costoTotal() = subtareas.sum
 
 ---
 
-## 5. Lectura de código en Smalltalk (fuera de tus apuntes)
+## 5. Lectura de código en Smalltalk
 
-Los modelos de examen traen código **en Smalltalk y Wollok**. Esto no está en tus clases; es lo mínimo para leerlo:
+Algunos modelos de examen traen código **en Smalltalk**. Es lo mínimo para leerlo:
 
 | Smalltalk | Wollok equivalente |
 |---|---|
@@ -1271,96 +2014,15 @@ Los mensajes **de palabra clave** (`a: b c: d`) llevan los argumentos intercalad
 
 ---
 
-## 7. Qué NO está cubierto en tus apuntes (completar si podés)
+## 7. Cómo es el examen y cómo encararlo
 
-- **Funcional**: `clase02.md` y `clase07.md` están vacías en tu repo. Si hubo clases ahí (por la numeración, probablemente sobre pattern matching/tipos o recursividad), revisá los apuntes en papel.
-- **Lógico**: `clase13.md` está vacía.
-- **Objetos**: no hay `clase25` (salto de 24 a 26) ni nada posterior a `clase27`. Si hubo una clase sobre otro tema (ej. polimorfismo avanzado o testing), faltaría ese contenido.
-- Smalltalk: la sección 5 sale de conocimiento general, no de tus clases.
-- Los ejemplos de código de esta guía **no fueron ejecutados** (no hay GHC ni SWI-Prolog en el entorno donde trabajé): son los de tus apuntes o variantes mínimas; si alguno te hace ruido, probalo antes de memorizarlo.
+> Sale de analizar los finales de 2026 y los modelos. El detalle de **qué se pregunta en cada paradigma y cómo responder** está en 2.12, 3.13 y 4.14.
 
----
-
-## 8. Qué toman los finales reales (patrones de 6 enunciados de 2026 + 2 modelos)
-
-> Esta sección sale de analizar los finales de 13/02, 21/02, 19/05, 18/07, 01/08 y 30/09 de 2026, más los dos modelos anteriores. **No hay resoluciones acá**: solo qué se repite y cómo responderlo. Los ejemplos que uso son inventados, distintos de los del examen.
-
-### 8.1 Estructura fija
+### 7.1 Estructura fija
 - Siempre hay **3 partes, una por paradigma** (el orden cambia: a veces Lógico → Funcional → Objetos, a veces Funcional → Lógico → Objetos). Como tenés que sacar 50% en cada una, **ninguna parte se puede regalar**.
 - Las consignas casi nunca dicen "implementá X" a secas: piden **implementar + explicar qué concepto se usa y para qué**. Si escribís el código y no nombrás el concepto, perdés puntos.
 
-### 8.2 Lógico: lo que se repite (aparece en los 6)
-| Tipo de consigna | Qué evalúan | Cómo encararla |
-|---|---|---|
-| "¿Qué pasa con la consulta X?" / completar cuadro (ideal vs código vs justificar) | `forall` + **verdad vacía** + individuo que no existe + variable sin ligar | Para cada consulta, tres respuestas: (1) qué *debería* dar según el enunciado, (2) qué da el código, (3) por qué, nombrando el concepto (verdad vacía, falta de generador, universo cerrado) |
-| "Analizar la **inversibilidad**" y corregir | Falta de **generador** | Decir: *"no es inversible respecto de X porque X no está ligada al llegar a forall/not/is"*, agregar el generador **antes**, y mostrar una consulta existencial de ejemplo con el resultado esperado |
-| "¿Qué describe / para qué sirve el predicado? Dale un nombre expresivo" | **Expresividad**: nombres | Describir en lenguaje del dominio (no "recorre la lista…") y el nombre en forma de relación: `esCompatibleCon/2`, `cumpleTodosLosRequisitos/1`. Variables con nombres del dominio, no `X`, `Y`, `Algo`, `Otro` |
-| "¿Se puede resolver sin `forall`?" | Equivalencia `forall` ≡ `not((C, not(A)))` | Reescribir con `not` y **ligar antes** con un generador. Aclarar que es lo mismo lógicamente |
-| "Verificar que alguien **nunca** hizo algo" (alguien que quizá no figura en la base) | Universo cerrado + `not` + generador | Pensar: ¿existe una forma de saber que esa persona existe? Si la base no la lista como individuo, **no se puede** distinguir "no existe" de "existe y no hizo nada". Justificar con universo cerrado |
-| "Detectar errores y corregir" código findall/forall | Variable libre en `findall`, variable anónima `_` donde hace falta ligar, `\=` mal puesto, falta de generador, resultados repetidos, diversidad "distintos" | Revisá línea por línea y listá: ¿qué variables están ligadas en cada punto? ¿hay duplicados? ¿cuenta lo que dice contar? |
-| "Comparar dos soluciones en **expresividad y declaratividad**" | Dos versiones (una con `findall`+auxiliares, otra con `forall`+`member`) | Declaratividad = cuánto describe *qué* y no el *cómo* (menos pasos intermedios, sin armar listas innecesarias). Expresividad = cuánto se entiende por nombres y estructura. Pueden diferir: una solución puede ser muy declarativa y poco expresiva |
-| "Qué cambia si el requerimiento pasa de *todos* a *al menos uno de cada uno*" | Cuantificación | *Todos los X cumplen P* → `forall(X, P)`. *Para cada X existe un Y* → `forall(X, (Y, ...))` (la acción tiene el generador de Y y el `member`) |
-| "¿Es polimorfismo?" (V/F) | Functores + pattern matching | Sí si distintos functores se tratan con la misma consulta (`bebida(cerveza(..))`, `bebida(vino(..))`) pero cada uno con su cláusula; no cuenta si siempre se trata uno solo |
-
-Conceptos nuevos que conviene tener presentes (no estaban tan marcados antes):
-- **Relación simétrica**: si `a R b` implica `b R a` pero la base solo guarda un orden, se define un predicado nuevo con **dos cláusulas** (una por orden). Asegurá que sea **inversible**: las dos variables ligadas por los hechos de la base, no por una comparación. *(Ejemplo propio: `hermano/2` guardado un solo sentido; `sonHermanos/2` sirve para ambos.)*
-- **"Al menos N distintos"**: `findall` + `length`, pero cuidando de que *sean distintos* (usar `distinct/2` o juntar valores que ya vienen sin repetir) y que la variable que identifica "a quién" esté ligada.
-- **Diferencia `\=` vs `=`** y `\==`: `\=` es "no unifica"; con variables sin ligar se comporta raro. Siempre ligar antes.
-- **Variable anónima `_`**: cada `_` es independiente; no sirve para exigir que dos posiciones coincidan.
-
-### 8.3 Funcional: lo que se repite (aparece en los 6)
-| Tipo de consigna | Qué evalúan | Cómo encararla |
-|---|---|---|
-| "Inferir/explicar el **tipo** de la función X" | Tipos, composición, aplicación parcial, polimorfismo | Paso a paso: tipo de cada función de la composición, qué argumento se aplica parcialmente, unificar variables de tipo. **Escribí el tipo final** y, si hay `Num a`, `Eq a`, anotá la restricción |
-| "Definir el tipo `X` en base al modelo dado" | **Type synonyms**: `type Nombre = ...` | Mirar *cómo se usa* el tipo: si se aplica a una lista de síntomas y devuelve otra lista, es una función `[String] -> [String]`. Un `type` es solo un **alias**: no crea tipo nuevo ni agrega seguridad |
-| "Funciones que son **transformaciones**" (un tipo que entra y sale igual, por ejemplo `Persona -> Persona`) | Funciones que reciben y devuelven datos del mismo tipo; **composición** para encadenar | Ver cada efecto/mejora como **función** `T -> T`; combinarlas con `.` o con `foldl`/`foldr` sobre una lista. Evitar repetir lógica: sacar a una función auxiliar la parte común y pasar lo que varía como parámetro |
-| "¿Qué conceptos se aplican? ¿Dónde y para qué?" (te piden 3+) | Composición, aplicación parcial, orden superior, pattern matching, guardas, lambdas, listas por comprensión, **división en subtareas** (descomposición) | Formato obligatorio por concepto: **nombre + dónde aparece (la línea) + para qué se usa**. Ejemplo propio: *"aplicación parcial en `filter (> 18)`: fija un argumento para obtener un predicado reutilizable sin escribir lambda"* |
-| "Reescribí para que aparezcan los conceptos que faltan" | Poder **agregarlos** de forma natural | No forzar: un `filter` con lambda grande → extraer predicado con nombre (**división en subtareas**) y usar composición/aplicación parcial para combinar |
-| "Lista infinita: ¿se puede evaluar X?" | **Lazy evaluation** | Responder siempre con: (1) ¿qué parte de la lista necesita mirar la función? (2) ¿se puede cortar antes? Casos: `head`, `take n`, `any`, `takeWhile`, `&&`/`||` cortocircuitan → **sí**; `length`, `sum`, `all`/`foldl`, ordenar, `reverse` → **no**. Para `head . filter p` sobre infinita: termina **si existe** un elemento que cumple (si no existe, no termina) |
-| "¿Se puede conocer el resultado luego de aplicar *todas* las de una lista infinita? ¿y de a una?" | Distinguir **aplicar una a una** (sí, cada resultado intermedio es una función) vs **acumular el resultado final** (no, requiere recorrer toda la lista) | Justificar con evaluación diferida: el valor intermedio se obtiene con `take n`; el final necesita el fin, que no existe |
-| "V/F + justificar": ¿orden superior? ¿aplicación parcial? ¿termina con listas infinitas? ¿más expresiva? ¿más declarativa? | Todos los conceptos a la vez | Para cada inciso: *afirmo + concepto + línea del código*. En "más declarativa/expresiva" comparar **dos implementaciones equivalentes**: la recursiva con acumulador (cómo) vs la composición de `filter`/`map`/`sum` (qué) |
-| "Evaluá estas consultas y justificá. Indicá errores o comportamientos inesperados" | Combinar lazy + tipos | Reducir **paso a paso**, y marcar cuál es el paso que diverge o falla de tipo (por ejemplo: aplicar una función que espera una lista a una lista infinita que nunca se recorre) |
-
-Sintaxis que aparece en los modelos y conviene dominar:
-- **Record update**: `planta { hidratacion = h }` crea una copia con ese campo cambiado (no modifica la original). Con record también: `planta { hidratacion = f (hidratacion planta) }`.
-- **Secciones**: `(/ 2)`, `(+ 20)`, `(> 15)`, `(/= x)` = aplicación parcial de operadores. **Ojo**: `(- 1)` es el número −1, no una sección; usar `subtract 1`.
-- **Tipos numéricos**: `Number` en estos enunciados es genérico; en Haskell real, `Num a => a`.
-- **`type`** (alias) vs **`data`** (tipo nuevo con constructores).
-- Funciones útiles de listas: `head`, `tail`, `elem`, `snd`, `fst`, `repeat`, `iterate`, `zip`, `takeWhile`, `any`, `all`, `foldr`, `foldl`, `concatMap`.
-
-### 8.4 Objetos: lo que se repite (aparece en los 6)
-Siempre hay una **solución dada con problemas** y se pide una de estas cosas (a menudo varias en el mismo examen):
-
-1. **V/F justificando "siempre hablando de ambas soluciones"** (cuando hay dos soluciones). Típicas afirmaciones:
-   - "Hay buen uso de polimorfismo" → ¿hay objetos distintos respondiendo el mismo mensaje y quien lo envía no los distingue? Un `if` por tipo/string **no** es polimorfismo (es lo contrario).
-   - "Hay problemas de delegación / de responsabilidades" → ¿quién tiene los datos? ¿Quién hace el cálculo? Si un objeto le pide datos a otro para decidir él, la responsabilidad está mal puesta.
-   - "Se pueden agregar nuevos tipos/miembros/reglas **sin modificar código existente**" → **abierto/cerrado**: si agregar un caso implica editar un `if`, **no**. Si implica crear una clase nueva que implemente la misma interfaz, **sí**.
-   - "Se puede **cambiar el tipo/rol/medio de un objeto existente**" → herencia **no** (se decide al crear). **Composición** sí.
-   - "Los héroes son polimórficos con las habilidades" (dos clases que entienden el mismo mensaje pero **no se usan en el mismo contexto**) → polimorfismo exige **un contexto en común** donde el que envía los usa indistintamente.
-   - "Hay lógica repetida" → ¿se repite el mismo cálculo/estructura entre clases hermanas? Sí → subir a superclase o delegar a un objeto común.
-   - "El método con `map` es incorrecto" → `map` se usa para **transformar**, no para **ejecutar efecto**; para efecto va `forEach`.
-   - "Si falla a mitad, el sistema queda inconsistente" → ¿se modifica estado **antes** de validar o antes de una operación que puede fallar? Sí → inconsistencia; hay que **validar primero** y modificar después.
-2. **"Detectar errores conceptuales y corregir"**. Revisá:
-   - **Strings/booleanos como "tipo"** (`tipo == "metodo"`) → polimorfismo con objetos.
-   - **Nombres/valores hardcodeados** (`miembro.nombre() == "alejandro"`) → el criterio debe ser un objeto/método, no un `if` por nombre.
-   - **Variables locales como acumuladores con `forEach`** → usar `sum`, `all`, `any`, `count`.
-   - **`||` vs `&&` mal usados** respecto del enunciado (leer *"y"* y *"o"* del enunciado con lupa).
-   - **Efectos colaterales** donde el enunciado dice que no deben hacerse (por ej. cuando una validación falla).
-   - **Retornos inconsistentes**: un método que devuelve un string de error en vez de lanzar excepción.
-   - **Estado que se modifica desde afuera** (rompe encapsulamiento).
-3. **"Realizar una solución superadora (con diagrama estático)"**. Receta:
-   1. Listar los problemas encontrados (cada uno con su concepto).
-   2. Para cada problema, la solución **y el concepto que la justifica** (polimorfismo, composición, delegación, encapsulamiento, Strategy, Template, Composite).
-   3. Código de **todas** las clases que cambian (incluí los objetos polimórficos concretos).
-   4. **Diagrama estático** (ver 4.13) con herencia/asociaciones/multiplicidades coherentes con el código.
-   5. Si piden un caso nuevo (anuncios, motos, nuevo miembro): mostrar que se agrega **creando una clase**, sin tocar las existentes.
-4. **Evaluadores / criterios / "consejo"**: un conjunto de objetos que **todos** deben aprobar → cada criterio es un objeto que entiende el mismo mensaje (`aprueba(candidato)`); el consejo los recorre con `all`. Para criterios con varias condiciones (compuestos) → un objeto que contiene otros criterios y responde el mismo mensaje (**Composite**). Evitar repetir lógica entre familias → una clase abstracta o un criterio parametrizable.
-5. **Combinatoria de subclases** (`AutoConPass`, `AutoConSube`, `CamionConEfectivo`…): señal clásica de que se está usando **herencia para algo que varía de forma independiente** (tipo de vehículo × medio de pago). Se resuelve con **composición**: el vehículo *tiene* un medio de pago (objeto polimórfico) → el medio de pago puede cambiarse en tiempo de ejecución.
-6. **"Qué cambios habría que hacer si se agrega X"** (motos, nuevo tipo de miembro). Se contesta mirando el diseño: ¿cuántas clases hay que tocar? ¿Hay que crear una sola? Nombrar conceptos que ayudan: **polimorfismo, delegación, composición, abierto/cerrado**.
-7. **Implementar un método con reglas de negocio y efectos** (el `estrenar` de una compañía, etc.): *primero preguntar (validar) sin efectos, después actuar*. Si la validación falla, no debe haber ningún cambio. Para "doble/mínimo cero": delegar en el objeto que sabe cómo sufre el desgaste (polimorfismo), y que el piso en cero esté en un solo lugar.
-8. **"Explicar qué conceptos del paradigma se aplicaron y qué beneficios aportan"**: lista de conceptos con **beneficio concreto** (no solo el nombre). Beneficio = "se puede agregar X sin tocar Y", "cada objeto tiene una responsabilidad", "se puede cambiar Z en tiempo de ejecución", "se evita repetir lógica".
-
-### 8.5 Frecuencia de temas (para priorizar el tiempo de estudio)
+### 7.2 Frecuencia de temas (para priorizar)
 | Tema | Aparece en | Prioridad |
 |---|---|---|
 | Polimorfismo (en los 3 paradigmas) | Casi todos los exámenes | ★★★ |
@@ -1375,12 +2037,12 @@ Siempre hay una **solución dada con problemas** y se pide una de estas cosas (a
 | Patrones (Strategy/Composite/Template) | Objetos: casi siempre implícitos, pocas veces nombrados | ★★ |
 | Errores y efectos (excepción, estado inconsistente) | Objetos en 2–3 | ★★ |
 
-### 8.6 Plantilla para "V/F y justificar" (se repite en todos los paradigmas)
+### 7.3 Plantilla para "V/F y justificar" (sirve en los tres paradigmas)
 > **[Verdadero/Falso]**. *Porque* [concepto exacto]. *En el código*, [línea/objeto/predicado que lo muestra]. *Por lo tanto* [consecuencia: se puede/no se puede agregar X, no termina, no es inversible, etc.].
 
 Si hay dos soluciones: repetí el esquema para **A** y para **B** (aunque la conclusión sea la misma). Es lo que dice "siempre hablar de ambas soluciones".
 
-### 8.7 Errores que más cuestan puntos (según las consignas)
+### 7.4 Errores que más cuestan puntos
 - Responder **general**: "es mejor porque es más declarativo" sin decir *qué* del código lo hace.
 - Escribir código sin decir **el concepto** cuando la consigna pide explicar.
 - Dar una solución de Objetos **sin diagrama** cuando lo piden, o con diagrama que no coincide con el código.
