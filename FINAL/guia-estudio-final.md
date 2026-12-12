@@ -199,7 +199,20 @@ puedoAvanzar color = color == "verde"
 ```
 *Cómo lo piden*: "mejorá esta función" → casi seguro hay una guarda que devuelve booleanos, o un `if` que devuelve `True`/`False`.
 
-**Pattern matching — qué es y por qué.** Es **descomponer un valor según su forma** y dar un caso por cada forma. Es la herramienta natural para listas, tuplas y tipos propios, porque el código **tiene la misma forma que el dato**. Los patrones se prueban **de arriba hacia abajo**; el orden importa.
+**Pattern matching — qué es.** Es **definir una función por casos según la forma del dato que recibe, y en el mismo paso ponerle nombre a sus partes**. Hace dos cosas:
+1. **Elige el caso según la forma**: "¿la lista está vacía o tiene elementos?".
+2. **Desarma el dato**: si tiene elementos, al primero lo llama `x` y al resto `xs`.
+```haskell
+largo []     = 0              -- forma: lista vacía
+largo (x:xs) = 1 + largo xs   -- forma: primero + resto (y los nombra)
+
+goles (UnFutbolista posiciones g) = g   -- desarma al futbolista y se queda con los goles
+```
+**Pattern matching vs guardas**: el pattern matching pregunta **qué forma tiene** el dato (`[]` o `(x:xs)`); las guardas preguntan **si se cumple una condición** (`| edad > 18`).
+
+**Para qué sirve**: el código tiene **la misma forma que el dato** (un caso por cada forma posible), sin preguntar con `if` ni sacar las partes con `head`/`tail`.
+
+**Ojo**: los casos se prueban **de arriba hacia abajo** y se usa el primero que encaja → el más específico va primero (`[]` antes que `_`).
 ```haskell
 factorial 0 = 1                       -- patrón literal
 factorial n = n * factorial (n - 1)   -- patrón variable (cualquier otro caso)
@@ -245,6 +258,40 @@ nombre (Persona n _) = n                 -- pattern matching para "sacar" el dat
 - Genera **automáticamente** las funciones de acceso (`nombre`, `legajo`).
 - Al construir, podés poner los campos **en cualquier orden**.
 - Permite **copiar con cambios** (record update): `alumno { legajo = 5 }` devuelve un alumno **nuevo**; el original no se toca (**sin efecto colateral**).
+
+**Ejemplo completo, como lo usamos en los parciales (plantas):**
+```haskell
+-- 1. Definir el tipo con sus campos
+data Planta = Planta {
+  especie     :: String,
+  hidratacion :: Number,
+  salud       :: Number
+} deriving (Show)
+
+-- 2. Crear una planta (los campos van con nombre, en cualquier orden)
+rosa :: Planta
+rosa = Planta { especie = "Rosa", hidratacion = 50, salud = 80 }
+
+-- 3. Leer un campo: Haskell generó la función hidratacion :: Planta -> Number
+--    hidratacion rosa  →  50
+
+-- 4. "Modificar" = crear una copia con un campo cambiado
+regar :: Planta -> Planta
+regar planta = planta { hidratacion = hidratacion planta + 20 }
+--    regar rosa  →  Planta {especie = "Rosa", hidratacion = 70, salud = 80}
+--    rosa sigue con hidratacion 50
+
+-- 5. Versión de orden superior: recibe QUÉ hacerle a la hidratación
+alterarHidratacion :: (Number -> Number) -> Planta -> Planta
+alterarHidratacion f planta = planta { hidratacion = f (hidratacion planta) }
+--    alterarHidratacion (/ 2) rosa  →  hidratacion 25
+
+-- 6. También se puede desarmar con pattern matching (por posición)
+estaSana :: Planta -> Bool
+estaSana (Planta _ _ salud) = salud > 50
+```
+*Cómo leerlo:* `planta { hidratacion = ... }` se lee "**la misma planta, pero con esta hidratación**". Del lado derecho, `hidratacion planta` es la función generada que lee el valor actual. Los campos que no nombrás quedan iguales.
+*Ojo:* `alterarHidratacion f planta{ hidratacion = h } = ...` **no compila**. Para desarmar un record por nombre y a la vez quedarte con la planta entera, se escribe `planta@Planta{ hidratacion = h }`.
 
 **Múltiples constructores**: `data Color = Rojo | Amarillo | Azul` (enumeración). Pattern matching por constructor; `_` para "el resto".
 
@@ -1063,6 +1110,15 @@ outsider(Persona) :-
     programa(Persona, _),                      % generador: acota el universo de personas
     not(programa(Persona, javascript)).        % Persona llega LIGADA
 ```
+**Lo que cambia es la pregunta que le llega al `not`** (no hay "memoria": ligada = la variable ya tiene un valor, y Prolog la reemplaza por él):
+
+| | Le llega al `not` | Pregunta real | Resultado |
+|---|---|---|---|
+| **Con generador** (ligada) | `not(programa(juan, javascript))` | "¿**juan** no programa JS?" | Se pregunta **persona por persona** → da juan, luz |
+| **Sin generador** (libre) | `not(programa(Persona, javascript))` | "¿**nadie** programa JS?" | Encuentra a ana → `false`, no da a nadie |
+
+*Ojo:* `programa(P, _)` propone a cada persona **una vez por lenguaje** (ana dos veces). Al `not` le llega solo el nombre, así que la pregunta se repite igual; si alguien que cumple programa dos lenguajes, **sale repetido** → generador de personas (`persona(P)`) o `distinct`.
+
 **Por qué hace falta (el razonamiento):** `not` solo puede decir "no se puede probar"; para dar **todos** los individuos que **no** cumplen algo, primero tiene que saber **de qué universo** hay que elegirlos. Por universo cerrado no puede inferir "todo lo que no cumple" sin conocer el universo completo.
 
 **Cómo responder "analizá la inversibilidad de X":**
@@ -1075,7 +1131,21 @@ outsider(Persona) :-
 
 ### 3.7 Individuos compuestos: listas y functores
 
-**Listas.** `[]`, `[H|T]`, `[a, b, c]`. Pattern matching `[X|Xs]` (cabeza y cola; la cola es **siempre una lista**). Predicados útiles: `length/2`, `member/2`, `append/3`, `nth0/3`, `nth1/3`, `last/2`, `reverse/2`, `sumlist/2`, `max_list/2`.
+**Listas.** `[]`, `[H|T]`, `[a, b, c]`. Pattern matching `[X|Xs]` (cabeza y cola; la cola es **siempre una lista**). Predicados útiles (en todos, **el resultado va al final**, salvo `member`, `nth0` y `nth1`):
+
+| Predicado | Parámetros | Ejemplo | Resultado |
+|---|---|---|---|
+| `length/2` | (Lista, Cantidad) | `length([a, b, c], N)` | `N = 3` |
+| `member/2` | (Elemento, Lista) | `member(b, [a, b, c])` / `member(X, [a, b, c])` | `true` / `X = a ; X = b ; X = c` |
+| `append/3` | (Lista1, Lista2, Juntas) | `append([1, 2], [3, 4], L)` | `L = [1, 2, 3, 4]` |
+| `nth0/3` | (Posición, Lista, Elemento), **cuenta desde 0** | `nth0(0, [a, b, c], E)` | `E = a` |
+| `nth1/3` | (Posición, Lista, Elemento), **cuenta desde 1** | `nth1(1, [a, b, c], E)` | `E = a` |
+| `last/2` | (Lista, Último) | `last([a, b, c], U)` | `U = c` |
+| `reverse/2` | (Lista, Invertida) | `reverse([1, 2, 3], R)` | `R = [3, 2, 1]` |
+| `sumlist/2` | (ListaDeNúmeros, Suma) | `sumlist([1, 2, 3], S)` | `S = 6` |
+| `max_list/2` / `min_list/2` | (ListaDeNúmeros, Máximo/Mínimo) | `max_list([4, 9, 2], M)` | `M = 9` |
+
+*Uso típico:* `findall` arma la lista y después se le aplica uno de estos: `findall(P, precio(_, P), Precios), sumlist(Precios, Total)`. Usalos con la **lista ya ligada** (si no, no tienen datos sobre los que trabajar); `member` con la lista ligada **sí es generador** (va devolviendo cada elemento).
 - **No son inversibles todos sus argumentos**: `length(L, 3)` con `L` libre o `member(6, Lista)` con `Lista` libre no tienen un universo acotable.
 - **`member/2` es inversible en el primer argumento** (con la lista ligada devuelve cada elemento).
 
@@ -1120,6 +1190,17 @@ lenguajeMasDificil(L) :-
 
 #### `forall/2` — cuantificación universal
 **Qué es.** `forall(Condicion, Consecuencia)`: "**para todos** los casos que cumplen `Condicion`, se cumple `Consecuencia`" (`∀x / p(x) ⇒ q(x)`). El **primer** argumento genera el universo; el **segundo** es lo que debe cumplirse para todos.
+
+**Cómo identificar cada parte:** **condición = qué recorrés ("todos los ___"); consecuencia = qué le exigís a cada uno.** Truco: reescribí el enunciado como *"**Para cada** [condición], **tiene que** [consecuencia]"*.
+
+| Enunciado | "Para cada..." | "...tiene que..." | `forall` |
+|---|---|---|---|
+| "Todos los lenguajes que programa son difíciles" | lenguaje que programa | ser difícil | `forall(programa(P, L), esDificil(L))` |
+| "Aprobó todas las materias del año" | materia del año | estar aprobada | `forall(materia(M, Anio), aprobo(A, M))` |
+| "A Fan le gustan todos los posts de Usuario" | post del usuario | gustarle a Fan | `forall(post(Usuario, Post), meGusta(Fan, Post))` |
+
+- *Pista:* la condición suele ser un **hecho de la base** (genera los casos); la consecuencia, la **propiedad** que se verifica.
+- *Control:* leelo en voz alta. Si al darlo vuelta suena raro, están invertidas: *"para cada lenguaje difícil, lo programa"* dice otra cosa (que programa **todos** los difíciles).
 
 *Ejemplo explicado:* "un alumno terminó un año si aprobó **todas** las materias de ese año".
 ```prolog
@@ -1521,6 +1602,45 @@ triángulo hacia la superclase   línea llena + atributo + 1 o *      línea pun
    └───────────────┘      └──────────────────┘
  Nota — Composite: la flecha que vuelve a Tarea es lo que permite anidar.
 ```
+
+**Ejemplo completo de parcial: posts y muro (Strategy con interfaz común)**
+
+```
+┌──────────────────────┐   amigos *
+│ Persona              │◀──────────┐
+├──────────────────────┤           │
+│ amigos               │───────────┘
+│ posts                │
+├──────────────────────┤   posts *    ┌──────────────────────┐
+│ postsDelMuro()       │─────────────▶│ Post                 │
+│ postsDeAmigos()      │              ├──────────────────────┤
+│ esAmigoDe(alguien)   │◀─────────────│ autor                │
+│ cantidadDeAmigos()   │   autor 1    │ tipoDePublicacion    │
+└──────────────────────┘              ├──────────────────────┤
+           ▲                          │ puedeVerlo(alguien)  │
+           │ miembros *               └──────────┬───────────┘
+┌──────────┴───────────┐                         │ tipoDePublicacion 1
+│ Grupo                │                         ▼
+├──────────────────────┤          ┌─────────────────────────────┐
+│ miembros             │          │ puedeVerlo(alguien, post)   │ (interfaz común)
+│ esPublico            │          └──────────────▲──────────────┘
+├──────────────────────┤      ┌─────────────┬────┴─────────┬────────────────┐
+│ puedeVerlo(alguien)  │ ┌────┴────┐ ┌──────┴─────┐ ┌──────┴─────┐ ┌────────┴────────┐
+└──────────────────────┘ │ publico │ │ Grupal     │ │ soloAmigos │ │ Anuncio         │
+           ▲             │ (wko)   │ ├────────────┤ │ (wko)      │ ├─────────────────┤
+           │ grupo 1     └─────────┘ │ grupo      │ └──────▲─────┘ │ valorPagado     │
+           └─────────────────────────┤            │        ┆ usa   ├─────────────────┤
+                                     └────────────┘        └┄┄┄┄┄┄┄┤ estaBienPago(a) │
+                                                                   └─────────────────┘
+
+ Nota — Strategy: Post delega puedeVerlo en su tipoDePublicacion,
+ que es intercambiable (se cambia con post.tipoDePublicacion(...)).
+```
+
+- **El Strategy está en tres cosas**: la flecha `tipoDePublicacion 1` (el post **tiene** su tipo), la caja con el **mensaje común** y las estrategias colgando de ella.
+- `publico` y `soloAmigos` son **wko** (sin estado); `Grupal` y `Anuncio` son **clases** (cada uno tiene su `grupo` / `valorPagado`).
+- `Anuncio` **usa** a `soloAmigos` (punteada): le pregunta, pero no lo guarda.
+- En vez de la caja de interfaz común se puede usar una **superclase abstracta** (`«abstract»` o en cursiva) con el mensaje común y las estrategias heredando: las dos formas están bien.
 
 ### Ejemplos mínimos de los conceptos más tomados
 

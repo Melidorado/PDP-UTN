@@ -43,6 +43,8 @@
 - **Aplicar todas a un mismo valor por separado**: `map ($ valor) funciones`.
 - `:` agrega **un elemento adelante**; `++` junta **dos listas** (`xs ++ [x]` agrega al final).
 - `(- 1)` es el número −1, no una sección → `subtract 1`.
+- **Pattern matching**: definir una función por casos según la **forma** del dato, y en el mismo paso **ponerle nombre a sus partes** (`largo [] = 0` / `largo (x:xs) = 1 + largo xs`). Se prueba de arriba hacia abajo: el caso más específico va primero.
+- **Pattern matching vs guardas**: el pattern matching pregunta **qué forma tiene** el dato; las guardas, **si se cumple una condición**.
 - **Guardas** que devuelven `True`/`False` = mal uso: devolvé directamente la condición.
 
 **Lazy evaluation** (2.10) — evalúa **solo lo necesario, cuando se necesita**.
@@ -82,8 +84,10 @@
 **`not/1`**
 - Negación **por falla**: "no se puede probar".
 - **No liga**: si encuentra algo, falla; si no encuentra, no hay valor que devolver. Por eso: **generador antes** y `not` como **filtro al final**.
+- Con la variable **ligada** pregunta "¿**este** no...?" (persona por persona). Con la variable **libre** pregunta "¿**nadie**...?" → si existe uno solo que cumple, da `false`.
 
 **`forall/2`** — `forall(Antecedente, Consecuente)` = "para todo lo que cumple A, se cumple C".
+- **Cuál es cuál**: condición = **qué recorrés** ("todos los ___", suele ser un hecho de la base); consecuencia = **qué le exigís a cada uno**. Truco: *"**Para cada** [condición], **tiene que** [consecuencia]"* → "todos los lenguajes que programa son difíciles" = `forall(programa(P, L), esDificil(L))`.
 - **Lo fijo** ("una misma persona") se **liga antes** con un generador. Lo que aparece libre por primera vez adentro **cambia en cada vuelta**.
 - **Lo que se recorre** ("todos los posts") va libre en el antecedente.
 - **Verdad vacía**: si el antecedente no tiene casos → **verdadero**. Se arregla con un generador que exija que exista (`post(Usuario, _)`).
