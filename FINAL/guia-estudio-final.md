@@ -1161,6 +1161,32 @@ outsider(Persona) :-
 
 > **Frase modelo**: *el functor mantiene junta la información que identifica al individuo y a la vez deja un único predicado consultable de forma polimórfica.*
 
+**Cómo escribir un predicado polimórfico (ejemplo de parcial: bebidas).** Base: `toma(juan, coca).`, `toma(juan, vino(malbec, 3)).`, `toma(gisela, cerveza(ipa, 52, 7)).` (la cerveza tiene variedad, amargor y % de alcohol; el vino siempre tiene alcohol).
+
+Si arrancás con `tieneAlcohol(Bebida)` y no sabés cómo seguir: **en lugar de `Bebida`, escribí cada forma de bebida, una cláusula por cada una.**
+1. ¿Qué formas puede tener una bebida? → `cerveza(...)`, `vino(...)`, `coca`.
+2. Para cada una, ¿tiene alcohol?
+   - **Depende de algo** → regla con condición.
+   - **Siempre** → hecho.
+   - **Nunca** → no se escribe (universo cerrado).
+```prolog
+tieneAlcohol(cerveza(_, _, Alcohol)) :- Alcohol > 0.   % depende
+tieneAlcohol(vino(_, _)).                              % siempre
+                                                       % coca: nunca → no se escribe
+```
+
+Y se usa **sin saber qué tipo de bebida es** (ahí está el polimorfismo):
+```prolog
+persona(Persona) :- distinct(Persona, toma(Persona, _)).    % generador sin repetidos
+
+tieneProblemas(Persona) :-                                  % todo lo que toma tiene alcohol
+    persona(Persona),
+    forall(toma(Persona, Bebida), tieneAlcohol(Bebida)).
+```
+- *Si se agrega una bebida nueva con alcohol*, se **agrega** una cláusula de `tieneAlcohol`; `tieneProblemas` no se toca.
+- *La versión que te dan en el parcial para criticar* hacía un `findall` para cervezas con alcohol, otro para vinos y otro para todas, y comparaba las cantidades con `CTs is CCs + CVs`. **No es inversible**: no tiene generador, así que el `findall` mezcla a todas las personas, y una persona que no está en la base da `true` (`0 is 0 + 0`). **No es declarativa**: cuenta en lugar de decir "todo lo que toma tiene alcohol", que es un `forall`. **No es polimórfica**: trata cada tipo en un `findall` distinto.
+- *Detalle de `is`*: si la izquierda ya está **ligada**, `is` no asigna, **compara** (`2 is 0 + 1` → `false`).
+
 ### 3.8 Predicados de orden superior: `not/1`, `forall/2`, `findall/3`
 
 Un predicado de **orden superior** es uno que recibe **una consulta** como argumento (no solo individuos). Los tres importantes son `not/1`, `forall/2` y `findall/3`.
