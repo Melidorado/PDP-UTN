@@ -393,6 +393,34 @@ empiezaConP = ('p' ==) . head            -- String -> Bool
 
 Si queda **menos legible**, no conviene aplicarla.
 
+#### Trampa: componer con una sección (error de tipos típico)
+El `.` tiene **más precedencia** que `==`, `>`, `+`, etc. Por eso una sección que se compone **va entre paréntesis propios**:
+
+```haskell
+data Producto = Producto { nombre :: String, marca :: String }
+
+filter ((== unaMarca) . marca) productos    -- ✅ primero marca, después compara
+filter (== unaMarca . marca) productos      -- ❌ se lee (== (unaMarca . marca)): compone un String
+filter (== unaMarca) . marca productos      -- ❌ marca recibe la lista entera y devuelve un String,
+                                            --    que no es una función: no se puede componer
+```
+
+**Cómo justificar el último** (pregunta de final: "¿cuál no compila y por qué?"): la aplicación va antes que la composición, así que primero se evalúa `marca productos`. `marca :: Producto -> String` espera **un** producto y recibe `[Producto]`. Además, el `.` necesita **funciones a los dos lados**, y el resultado sería un `String`.
+
+#### Al mostrar una invocación: cada argumento con el tipo exacto
+```haskell
+primerosQueCumplen :: (Producto -> Bool) -> [Producto] -> [String]
+primerosQueCumplen criterio = map nombre . take 3 . filter criterio
+
+yogurt = Producto { nombre = "yogurt", marca = "treggar" }     -- record con LLAVES
+
+primerosQueCumplen ((== "treggar") . marca) [yogurt, yogurt]   -- ✅ ["yogurt","yogurt"]
+primerosQueCumplen (deMarca "treggar") [yogurt]                -- ❌ deMarca "treggar" :: [Producto] -> [Producto],
+                                                               --    no Producto -> Bool
+```
+- **No pongas `a`** si el tipo está fijado: como después se hace `map nombre`, los elementos son `Producto`, y el criterio **tiene** que recibir un `Producto`.
+- Usá una variable de tipo solo si la función sirve de verdad para cualquier tipo.
+
 ### 2.6 Funciones como datos: transformaciones y "sin efecto colateral"
 
 **Idea.** Como las funciones son valores, se pueden **guardar en listas, pasar como parámetro, devolver** y **modelar con `type`**. Dos patrones aparecen siempre en los finales:
@@ -871,6 +899,19 @@ foldl (\totalCuerdas guitarra -> totalCuerdas + cuerdas guitarra) 0 guitarras
 | `foldr` con función que puede cortar | Puede terminar |
 | `foldl`, `length`, `sum`, `reverse`, `last`, `maximum` | **No termina** (necesita el final) |
 | `head . filter p` | Termina **si existe** algún elemento que cumple `p` |
+
+**Cuando piden "¿existe algún escenario en el que termine y alguno en el que no?", contestá LOS DOS para cada función.** Truco: *"¿qué necesita **encontrar** para cortar?"*. Si lo encuentra, termina; si no existe en la lista, no termina.
+
+Ejemplo de final (lista infinita de productos):
+```haskell
+deMarca unaMarca productos = filter ((== unaMarca) . marca) productos
+todosSeLlaman unNombre = all ((== unNombre) . nombre)
+primerosQueCumplen criterio = map nombre . take 3 . filter criterio
+```
+> Gracias a la **evaluación diferida**, Haskell solo evalúa lo necesario para obtener el resultado.
+> - **deMarca:** sola no termina, porque `filter` necesita recorrer toda la lista. Termina si se usa con algo que pida solo una parte (`head`) y existe algún producto de esa marca.
+> - **todosSeLlaman:** termina (`False`) si encuentra un producto con otro nombre. No termina si todos se llaman igual: nunca puede confirmar que todos cumplen.
+> - **primerosQueCumplen:** termina si existen al menos 3 productos que cumplen. No termina si hay menos de 3: `filter` sigue buscando el siguiente.
 
 **Resultados posibles**: una función como "¿la lista es creciente?" sobre una lista infinita **puede dar `False`** (encuentra un par que no sube y el `&&` corta), pero **no puede dar `True`**: `True` exigiría comprobar **todos** los elementos y la lista no termina → divergiría.
 
@@ -1574,7 +1615,13 @@ triángulo hacia la superclase   línea llena + atributo + 1 o *      línea pun
 (class Petrel inherits Ave)
 ```
 
-- **`1`** si el atributo guarda **un** objeto (`const autor`). **`*`** si guarda **una colección** (`const posts = []`).
+- **`1`** si el atributo guarda **un** objeto (`const autor`). **`*`** si guarda **una colección** (`const posts = []`). El `*` es lo que dice "es una lista".
+- **Las flechas unen objetos/clases, nunca métodos.** Que `estaLibre` le mande `ocupaFecha` a los eventos **no se dibuja**: es consecuencia de que el calendario los conoce.
+- **¿Asociación o "usa"?** Preguntá: **¿lo guarda en un atributo?** Sí → asociación (línea llena). No, solo le habla → usa (punteada). Casos de "usa":
+  - le llega por **parámetro** y no lo guarda;
+  - lo **crea** en un método y no lo guarda;
+  - le habla a un **wko por su nombre** (`feriados.fechas()`), sin tenerlo en un atributo.
+- Ojo: si llega por parámetro pero **termina guardado** (`eventos.add(evento)`), es **asociación**. Importa si se queda, no cómo llega.
 - Los **wko** se dibujan marcados como `(wko)`. Las **instancias** (como `const libro = new Libro(...)`) **no** van.
 
 **Strategy** (composición: el objeto **tiene** una estrategia intercambiable):
@@ -1667,6 +1714,66 @@ triángulo hacia la superclase   línea llena + atributo + 1 o *      línea pun
 - `publico` y `soloAmigos` son **wko** (sin estado); `Grupal` y `Anuncio` son **clases** (cada uno tiene su `grupo` / `valorPagado`).
 - `Anuncio` **usa** a `soloAmigos` (punteada): le pregunta, pero no lo guarda.
 - En vez de la caja de interfaz común se puede usar una **superclase abstracta** (`«abstract»` o en cursiva) con el mensaje común y las estrategias heredando: las dos formas están bien.
+
+**Ejemplo completo de final: calendario (preguntar el tipo vs. delegar)**
+
+Enunciado: una fecha está libre si ningún evento de día completo la ocupa; los recordatorios no generan conflicto. Hay que agregar eventos de varios días.
+
+Código dado (el que se critica):
+```wollok
+class Calendario {
+  var eventos
+  method estaLibre(fecha) = eventos.all({ evento =>
+    evento.esRecordatorio() or (not evento.esRecordatorio() and evento.fecha() != fecha) })
+}
+class EventoDiaCompleto { var property fecha   method esRecordatorio() { return false } }
+class Recordatorio { method esRecordatorio() { return true } }
+```
+- **"Hace falta una superclase Evento para que sean polimórficos" → Falso.** En Wollok alcanza con entender los mismos mensajes. La superclase serviría para **reutilizar código**, no para lograr el polimorfismo.
+- **"Se puede agregar un evento de varios días sin tocar Calendario" → Falso.** `Calendario` pregunta **qué tipo es** cada evento (`esRecordatorio()`) y decide él con `fecha()`. La responsabilidad de saber si un evento ocupa una fecha está en el calendario y no en cada evento: **falta delegación** y no se aprovecha el polimorfismo. Un evento con lista de días obliga a modificar `estaLibre`.
+
+**Señal:** cuando veas `esX()`, o un `if`/`or` que pregunta el tipo → "falta delegar y aprovechar el polimorfismo".
+
+Solución:
+```wollok
+class Calendario {
+  const eventos = []
+  method estaLibre(fecha) = eventos.all({ evento => !evento.ocupaFecha(fecha) })
+}
+class EventoDiaCompleto {
+  var property fecha
+  method ocupaFecha(fechaDeseada) = fecha == fechaDeseada
+}
+class EventoVariosDias {
+  const property fechas = []
+  method ocupaFecha(fechaDeseada) = fechas.contains(fechaDeseada)   // ALGUNO de sus días
+}
+class Recordatorio {
+  method ocupaFecha(fechaDeseada) = false                           // nunca ocupa
+}
+```
+Errores típicos al resolverlo (leer cada método en castellano antes de escribirlo):
+- `fechas.all({ fecha => fecha == fechaDeseada })` ❌: pide que **todos** sus días sean esa fecha. Un congreso del 10 al 12 "no ocuparía" el 11. Se quiere **alguno** → `contains` / `any`.
+- `Recordatorio` devolviendo `true` ❌: diría que ocupa la fecha y bloquearía todas.
+- Dejar `esRecordatorio()` ❌: es el mismo problema que se criticó (preguntar el tipo). Con `ocupaFecha` sobra, se borra.
+
+```
+┌─────────────────────┐  eventos *   ┌──────────────────────┐
+│ Calendario          │─────────────▶│ ocupaFecha(fecha)    │ (interfaz común)
+├─────────────────────┤              └──────────▲───────────┘
+│ estaLibre(fecha)    │       ┌─────────────────┼──────────────────┐
+└─────────────────────┘ ┌─────┴─────────────┐ ┌─┴────────────────┐ ┌┴─────────────────┐
+                        │ EventoDiaCompleto │ │ EventoVariosDias │ │ Recordatorio     │
+                        ├───────────────────┤ ├──────────────────┤ ├──────────────────┤
+                        │ fecha             │ │ fechas           │ │                  │
+                        ├───────────────────┤ ├──────────────────┤ ├──────────────────┤
+                        │ ocupaFecha(fecha) │ │ ocupaFecha(fecha)│ │ ocupaFecha(fecha)│
+                        └───────────────────┘ └──────────────────┘ └──────────────────┘
+ Nota: los eventos son polimórficos para el Calendario porque todos entienden
+ ocupaFecha(fecha). Un tipo nuevo de evento no obliga a tocar Calendario.
+```
+- La flecha es **asociación** (`eventos *`) porque `Calendario` los **guarda** en un atributo, no "usa".
+- No aparece `esRecordatorio()` en ningún lado.
 
 ### Ejemplos mínimos de los conceptos más tomados
 

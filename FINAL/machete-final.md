@@ -24,6 +24,7 @@
 - **Currificación**: toda función recibe **un parámetro a la vez** (`a -> b -> c` = `a -> (b -> c)`). Por eso existe la **aplicación parcial**: pasar menos parámetros devuelve una función que espera el resto (`filter even`, `(> 15)`).
 - **Composición** `f . g`: aplica **primero `g`**; la salida de `g` entra en `f`. Se lee de derecha a izquierda.
 - **Regla de lectura**: la aplicación va antes que cualquier operador. `f h . g 3` = `(f h) . (g 3)`. Para aplicarle una composición a un valor: `(f . g) x`.
+- **Sección compuesta va entre paréntesis propios**: `((== x) . marca)` ✅ · `(== x . marca)` ❌ (el `.` agrupa primero).
 - **Parámetro oculto**: si la definición termina en composición, falta un parámetro (lo que entra a la función de más a la derecha).
 - **Eta reducción**: se saca el parámetro solo si aparece **una vez y al final** de los dos lados. ❌ si aparece dos veces, está en el medio o hay pattern matching sobre él.
 
@@ -50,6 +51,7 @@
 **Lazy evaluation** (2.10) — evalúa **solo lo necesario, cuando se necesita**.
 - Con lista infinita **termina** si el resultado depende de una parte finita: `head`, `take n`, `any` que encuentra, `all` que encuentra un `False`, pedir un campo que no es la lista (`nombre caballero`).
 - **No termina**: `sum`, `length`, `foldl`, `elem` de algo que no está, `all` que siempre da `True`, **mostrar la lista entera** en consola.
+- Si preguntan "¿cuándo termina y cuándo no?": dar **los dos escenarios para cada función**. Truco: "¿qué necesita **encontrar** para cortar?" (`take 3 . filter p` termina si hay ≥ 3 que cumplen; si hay menos, no).
 - Puede dar `False` pero nunca `True` (ej.: "¿es creciente?" corta al encontrar un par que no sube).
 - Lista infinita de transformaciones: **todas en cadena** (fold) → no se conoce el resultado; **cada una por separado** (map) → sí (se puede pedir `take n`).
 
@@ -158,7 +160,8 @@
 - Caja en 3 partes: **nombre / atributos / métodos**. wko también va como caja.
 - Herencia: **flecha con triángulo** hacia la superclase.
 - Asociación (atributo que referencia a otro): **línea llena** con nombre del atributo y `1` o `*`.
-- "Usa" (lo recibe por parámetro, no lo guarda): **línea punteada**.
+- "Usa" (lo recibe por parámetro, lo crea o nombra un wko, **sin guardarlo**): **línea punteada**. Pregunta clave: **¿lo guarda en un atributo?** Sí → asociación.
+- Las flechas unen **objetos/clases, nunca métodos** (que un método llame a otro no se dibuja).
 - Polimorfismo sin herencia: caja de **interfaz común** con el mensaje compartido. Nota con el nombre del patrón.
 - **Tiene que coincidir con el código.**
 
@@ -166,6 +169,7 @@
 
 **Planteos típicos**
 - "Un conjunto de criterios que **todos** deben aprobar" → cada criterio entiende `acepta(x)`, el grupo usa `all`. Parametrizarlos para no repetir (`new MinimoDeHoras(minimo = 15)`).
+- **`esX()` o `if`/`or` preguntando el tipo** → falta delegación: cada objeto responde el mensaje (`evento.ocupaFecha(f)`), y el que pregunta no sabe cuál es. Leer cada método en castellano: ¿"alguno" (`any`/`contains`) o "todos" (`all`)?
 - "Qué cambios si se agrega X" → contar cuántas clases se **tocan** vs. se **crean**; nombrar polimorfismo, delegación, composición, abierto/cerrado.
 - "Qué beneficio aporta" → concreto: "se agrega X sin tocar Y", "se cambia Z en runtime", "no se repite lógica".
 
