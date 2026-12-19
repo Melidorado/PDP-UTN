@@ -372,6 +372,24 @@ duracionTotal(Banda, Total) :-
     sumlist(ListaMinutos, Total).
 ```
 - **Dos objetivos** dentro del `findall` → van **entre paréntesis**. `Formato` es el puente: el primero la liga y el segundo la usa.
+
+**`duracion/2` sale por pattern matching** sobre la forma del functor (una cláusula por cada tipo de show; ver patrón 16):
+```prolog
+duracion(acustico(Minutos), Minutos).
+duracion(electrico(Minutos, _), Minutos).
+duracion(conInvitados(Minutos, _), Minutos).
+```
+Se lee: "la duración de un show acústico **de** `Minutos` minutos **es** `Minutos`". El primer argumento es el **molde** del functor, y al unificar el molde, la variable `Minutos` queda ligada con el número que estaba adentro. El segundo argumento lo devuelve.
+
+**A mano**, con por ejemplo `show(losPiojos, principal, acustico(60))` y `show(losPiojos, secundario, electrico(90, alto))`:
+
+| `show` encuentra… | `Formato` queda | `duracion(Formato, Minutos)` matchea con… | `Minutos` |
+|---|---|---|---|
+| 1er show | `acustico(60)` | `duracion(acustico(Minutos), Minutos)` → `Minutos = 60` | 60 |
+| 2do show | `electrico(90, alto)` | `duracion(electrico(Minutos, _), Minutos)` → `Minutos = 90` | 90 |
+
+El `findall` anota `[60, 90]` y `sumlist` da `150`. El `findall` no sabe qué tipo de show es: le pregunta `duracion` a cualquiera y cada cláusula responde por su forma. Ahí está el polimorfismo.
+
 - Banda sin shows → `sumlist([], 0)` → **0 solo**. No hace falta nada especial.
 
 **Trampa:** `ListaMinutos == [], Total is 0, sumlist(...)` → la coma es **Y**: solo funciona con la lista vacía.
